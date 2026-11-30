@@ -33,6 +33,7 @@
 dict_ner/
 ├── README.md / AGENTS.md / HANDOVER.md / CHANGELOG.md
 ├── VERSION                  # 代码版本唯一源，X.Y.Z
+├── CONTRACTS.md             # 对外契约
 ├── docs/
 │   ├── README.md            # 本文件：文档地图
 │   ├── architecture.md      # 架构/管线/血缘/门禁/重建

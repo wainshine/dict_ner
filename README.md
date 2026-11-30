@@ -3,7 +3,7 @@
 中文地名/机构名/POI/品牌识别系统。从非结构化中文文本中切分并标注段落类型，统一分类为 ORG/POI/ADDR/UNKNOWN 四类，输出校准置信度。
 
 - 系统版本: **v4.2.2**（代码版本唯一源: [`VERSION`](VERSION) = `4.2.2`）| 词典: **v1.5.0**（四词典统一编号）| 测试: **207 条全绿**
-- 完整版本历史: [CHANGELOG.md](CHANGELOG.md) | 交接手册: [HANDOVER.md](HANDOVER.md) | 新会话速通: [AGENTS.md](AGENTS.md) | 文档地图: [docs/README.md](docs/README.md) | 对外契约: `CONTRACTS.md`
+- 完整版本历史: [CHANGELOG.md](CHANGELOG.md) | 交接手册: [HANDOVER.md](HANDOVER.md) | 新会话速通: [AGENTS.md](AGENTS.md) | 文档地图: [docs/README.md](docs/README.md) | 对外契约: [CONTRACTS.md](CONTRACTS.md)
 
 ## 文档体系（定位与维护原则）
 
@@ -15,6 +15,7 @@
 | `HANDOVER.md` | 交接：状态/待办/决策摘要/验证命令/下一步 | 每次会话结束前 |
 | `CHANGELOG.md` | 版本历史唯一来源（只追加） | 每个可感知变化 |
 | `AGENTS.md` | 新会话速通：状态/文件地图/红线/常用命令 | 状态/红线/命令变化 |
+| `CONTRACTS.md` | 对外契约：入向/出向/不变量/失败模式/样例 | 接口、产物、字段、语义变化 |
 
 原则：① 版本历史只写 CHANGELOG，README/HANDOVER 不重复变更明细；② 架构/管线/血缘/门禁写 `docs/architecture.md`，决策/踩坑写 `docs/decisions.md`；③ 代码版本只认根 `VERSION`（`4.2.2`），词典/模型版本走产物 manifest；④ 四文档版本号必须一致，发版时一并提交。
 
@@ -175,6 +176,7 @@ dict_ner/
 ├── audit/               各代审计/方案报告 (L4 只追加; temp/ 为 v1 时代中文审计存档)
 ├── tests/               207 条用例 (tests/legacy/ 71 条 v2 锚定 + 根目录 136 条 v3/core/serve/metrics)
 ├── VERSION              代码版本唯一源 (X.Y.Z)
+├── CONTRACTS.md         对外契约 (入向/出向/不变量/失败模式)
 ├── HANDOVER.md          交接文档 (状态/待办/决策摘要/验证/下一步)
 ├── AGENTS.md            新会话速通 (状态/文件地图/红线/常用命令)
 └── CHANGELOG.md         完整版本历史
@@ -187,8 +189,8 @@ dict_ner/
 STATS_VERSION=v1.4.3 python3 tools/stats_launch_v3.py     # → dicts/iter_v1.5.0/
 
 # 2. aggregate (~10min)
-DICT_VERSION=v1.5.0 python3 tools/org_aggregate.py
-DICT_VERSION=v1.5.0 python3 tools/poi_aggregate.py
+DICT_VERSION=v1.5.0 python3 tools/org_aggregate.py   # 词典版本基线 v1.5.0（与系统版本双轨）
+DICT_VERSION=v1.5.0 python3 tools/poi_aggregate.py   # 词典版本基线 v1.5.0
 
 # 3. 补丁固化 (括号/误杀回补/数字垃圾/村委会复合词/d3低频)
 python3 v3/poi_prune.py --dict poi_v1.5.0.pkl --out dicts/poi_prune_v1.5.0.json --chunks 4
@@ -204,7 +206,7 @@ python3 tools/clean_loc_villages.py
 # 5. brand 模型 (~2min)
 python3 -c "
 from v3.brand_model import BrandModel
-m = BrandModel('dicts', version='v1.5.0')
+m = BrandModel('dicts', version='v1.5.0')  # 词典版本基线（非系统版本）
 m.train_from_d2_csv('dicts/iter_v1.5.0/org_d2_freqs_v1.5.0.csv', min_freq=3, min_bigram_count=10)
 m.save()"
 

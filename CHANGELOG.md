@@ -15,6 +15,7 @@
 - 5 个 `models/manifest_*.json` 原地补 DAT-11 字段（source/sha256/size_bytes/generator/schema_version/artifact_version/rows/retention_cut）（X-7；影响：模型血缘可校验；验证：同上 `--check`）
 - 新增 `docs/artifacts.md` 产物清单/哈希/外置计划说明（X-7；影响：下游取数与 GIT-06 决策依据；验证：`shasum -a 256 -c dicts/SHA256SUMS`）
 - 新增根 `VERSION`（`4.2.2`，不带 `v`）作代码版本唯一源；README/AGENTS/HANDOVER 改指针（M-P2-3；影响：版本号口径；验证：`bash scripts/check.sh` 的版本一致项通过）
+- 新增 `CONTRACTS.md` 对外契约 v1.0：入向数据表、四词典/模型/HTTP/CLI 出向、9 条不变量、9 类失败模式、真实响应样例（M-P2-4；影响：下游 `name_novel` 与 serve 消费方；验证：`check_drift.py` contracts 项通过）
 - 新增 `scripts/check.sh` 本地门禁：版本/文档 + 产物哈希 + 207 测试 + CLI 冒烟，`--quick`/`--full` 可选（M-P2-2；影响：交付前自检；验证：退出码 0 + 末行 `SUMMARY: ok=N fail=0`）
 
 ### 变更

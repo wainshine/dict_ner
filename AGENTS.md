@@ -40,6 +40,7 @@ python3 run.py v2 classify "广东省卫健委"           # → ORG (v2 冻结�
 | `output/` | 评估产物；`v3_feat/` 白名单制（现役 final_train7 + calib_feats + train/val/test_feats + val_pred + synth_feats + unknown_*_feats + pool_clean*_stats.json，其余可再生） |
 | `tests/` | 207 条（tests/legacy/ 71 条 v2 锚定 + 根目录 136 条 v3/core/serve/metrics） |
 | `VERSION` | 代码版本唯一源（`X.Y.Z`，不带 `v`）；`core/config.SYSTEM_VERSION` 为运行时副本 |
+| `CONTRACTS.md` | 对外契约：四词典/模型/HTTP 的入向出向、不变量、失败模式、样例 |
 | `scripts/` | 数据扫描 + 产物清单生成（`gen_artifact_manifests.py`）+ 本地门禁 `check.sh` |
 | `HANDOVER.md` | 交接：状态/待办/决策摘要/验证命令/下一步（架构细节已拆到 `docs/`） |
 | `docs/` | 文档地图 + 专题：`architecture.md`（架构/管线/血缘/门禁/重建）、`decisions.md`（决策/踩坑全录）、`artifacts.md`（产物哈希/校验） |

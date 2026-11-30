@@ -63,7 +63,7 @@ want = Path('VERSION').read_text(encoding='utf-8').strip()
 got = SYSTEM_VERSION.lstrip('v')
 raise SystemExit(0 if want == got else f'VERSION={want} SYSTEM_VERSION={SYSTEM_VERSION}')
 "
-for f in README.md AGENTS.md HANDOVER.md CHANGELOG.md docs/README.md docs/architecture.md docs/decisions.md docs/artifacts.md; do
+for f in README.md AGENTS.md HANDOVER.md CHANGELOG.md CONTRACTS.md docs/README.md docs/architecture.md docs/decisions.md docs/artifacts.md; do
   if [[ -f "$f" ]]; then OK=$((OK + 1)); else FAIL=$((FAIL + 1)); echo "  ❌ 缺文档: $f"; fi
 done
 
