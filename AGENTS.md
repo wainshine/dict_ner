@@ -1,6 +1,6 @@
 # AGENTS.md — 新会话速通
 
-> 给接手会话/agent 的 5 分钟上手文档。细节见 `README.md`（门面）与 `audit/HANDOVER.md`（架构/管线/血缘/决策/踩坑全录）。版本历史见 `CHANGELOG.md`。
+> 给接手会话/agent 的 5 分钟上手文档。门面见 `README.md`，交接/待办见 `HANDOVER.md`，架构/管线/血缘/门禁见 `docs/architecture.md`，决策/踩坑全录见 `docs/decisions.md`，文档位置见 `docs/README.md`。版本历史见 `CHANGELOG.md`。
 
 ## 项目一句话
 
@@ -8,7 +8,7 @@
 
 ## 当前状态
 
-- 系统版本 **v4.2.2** | 词典 **v1.5.0**（loc/org/poi/brand 四词典统一编号） | 模型 `models/clf_v3.pkl`（固定 seed42）
+- 系统版本 **v4.2.2**（代码版本唯一源 `VERSION`）| 词典 **v1.5.0**（loc/org/poi/brand 四词典统一编号）| 模型 `models/clf_v3.pkl`（固定 seed42）
 - 指标：test macro-F1 **0.9035** | clean accuracy **0.9689** | ECE **0.0253 (val) / 0.0215 (test)** | 单条 1.41ms / 批量 1.39ms/条 (100条, 本机 median)
 - seed 分布（42-45）：test 0.9032~0.9053（均值 0.9041）、clean 0.9674~0.9703（均值 0.9689）、诚实子集 test 0.8972~0.9005（均值 0.8983）；**禁止按 val 挑 seed**（v4.2.1 的 seed43 winner's curse）
 - **已知缺口**：seed42 vs 旧模型 `honest_gate` **FAIL**（-0.0047/-0.0043），真实回退 ~0.35~0.4pt 未修复；cross-fit 可收回但 ECE/校准尺度待解
@@ -35,10 +35,12 @@ python3 run.py v2 classify "广东省卫健委"           # → ORG (v2 冻结�
 | `serve.py` | FastAPI 服务：POST /classify /classify_batch、GET /health；压测见 output/v4_serve_bench.md（v4.0.3 旧模型；v4.2.2 未复测） |
 | `models/` | clf_v3.pkl（GBDT+校准+乘数，固定 seed42）+ manifest_v3.json；clf_v3_baseline_v39/v42/v420.pkl 归档；clf_v3_compact.pkl（备选小模型，非现役） |
 | `dicts/` | *v1.5.0.pkl 当前；v1.2.x=v2 baseline 保留；v1.1.x 兜底不可删；export/ 可读词频审计表；iter_v1.5.0/ stats 中间产物 |
-| `data/` | 语料：split/{org,poi,loc,org_company}、SQL 三表、areas/、eval_split_*.csv（原始地图语料已删有异地备份，见 HANDOVER §3.1） |
+| `data/` | 语料：split/{org,poi,loc,org_company}、SQL 三表、areas/、eval_split_*.csv（原始地图语料已删有异地备份，见 `docs/architecture.md` §3.1） |
 | `output/` | 评估产物；`v3_feat/` 白名单制（现役 final_train7 + calib_feats + train/val/test_feats + val_pred + synth_feats + unknown_*_feats + pool_clean*_stats.json，其余可再生） |
 | `tests/` | 207 条（tests/legacy/ 71 条 v2 锚定 + 根目录 136 条 v3/core/serve/metrics） |
-| `audit/` | HANDOVER.md + 各代方案/审计报告 |
+| `HANDOVER.md` | 交接：状态/待办/决策摘要/验证命令/下一步（架构细节已拆到 `docs/`） |
+| `docs/` | 文档地图 + 专题：`architecture.md`（架构/管线/血缘/门禁/重建）、`decisions.md`（决策/踩坑全录）、`artifacts.md`（产物哈希/校验） |
+| `audit/` | 各代方案/审计报告（L4 只追加，含 `r01/` 回执） |
 
 ## 红线（违反即 reject）
 
@@ -67,7 +69,7 @@ python3 v3/build_train7.py --force                          # final_train7 + cal
 python3 v3/train.py --train <final_train> --calib-set output/v3_feat/calib_feats.csv --random-state 42
 python3 v3/train.py --train <final_train> --calib-set output/v3_feat/calib_feats.csv --cross-fit 5  # 可选, ECE 有代价
 # 门禁/评估
-python3 v3/engine/gate.py --n 20000                        # 现状 FAIL: 20K diff loc 1976/org 4249/poi 2783 (词典代差, 见 HANDOVER §4.2)
+python3 v3/engine/gate.py --n 20000                        # 现状 FAIL: 20K diff loc 1976/org 4249/poi 2783 (词典代差, 见 docs/architecture.md §4.2)
 python3 v3/seg_quality.py --engine org --n 200000 --v3     # 段健康度
 python3 v3/honest_gate.py --candidate models/clf_v3.pkl --baseline models/clf_v3_baseline_v420.pkl  # 诚实子集门禁
 python3 v3/evaluate.py --feats output/v3_feat/test_feats.csv  # test 指标
@@ -80,7 +82,7 @@ uvicorn serve:app --port 8000 --workers 4                  # FastAPI 生产服�
 
 ## 下轮任务
 
-v4.2.2 已落地（回退 seed42 + honest gate + cross-fit 可选；确认诚实子集真实回退 ~0.35~0.4pt），后续优先级：
+v4.2.2 已落地（回退 seed42 + honest gate + cross-fit 可选；确认诚实子集真实回退 ~0.35~0.4pt）；W1 文档整改 r01 记录见 `audit/r01/AUDIT-RECEIPT.md`，**剩余阻塞与代码批见 `HANDOVER.md` §2**（pkl 外置需业主 GIT-06 批准、`VERSION` 接线、honest_gate 校准）。后续优先级：
 
 1. **cross-fit 校准转正**：解决 OOF（80% 模型）与全量模型分数尺度不一致（候选：quantile alignment / K=10 / 全量模型 + 小 held-out 复核），目标 test macro-F1 ≥0.9069 且 ECE ≤0.02。
 2. **Batch 2 词典链/评估工具**：`poi_prune` delete 分支、`patch_v142 --validate-villages` 默认策略（改行为需 seg_compare/gate）、`make_split` 覆盖备份、`seg_compare report` 显式 pattern、`badcase_eval` 先 `eval_cut` 再生 stats。

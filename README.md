@@ -2,19 +2,21 @@
 
 中文地名/机构名/POI/品牌识别系统。从非结构化中文文本中切分并标注段落类型，统一分类为 ORG/POI/ADDR/UNKNOWN 四类，输出校准置信度。
 
-- 系统版本: **v4.2.2** | 词典: **v1.5.0**（四词典统一编号） | 测试: **207 条全绿**
-- 完整版本历史: [CHANGELOG.md](CHANGELOG.md) | 接手手册: [audit/HANDOVER.md](audit/HANDOVER.md) | 新会话速通: [AGENTS.md](AGENTS.md)
+- 系统版本: **v4.2.2**（代码版本唯一源: `VERSION`）| 词典: **v1.5.0**（四词典统一编号）| 测试: **207 条全绿**
+- 完整版本历史: [CHANGELOG.md](CHANGELOG.md) | 交接手册: [HANDOVER.md](HANDOVER.md) | 新会话速通: [AGENTS.md](AGENTS.md) | 文档地图: [docs/README.md](docs/README.md) | 对外契约: `CONTRACTS.md`
 
 ## 文档体系（定位与维护原则）
 
+文档放哪、谁维护、何时更新，唯一答案在 [docs/README.md](docs/README.md)（文档地图）。四份核心文档分工：
+
 | 文档 | 定位 | 更新时机 |
 |------|------|---------|
-| `README.md`（本文件） | 门面：是什么/怎么用/效果多少 | 每次发版同步 |
-| `audit/HANDOVER.md` | 接手手册：架构/管线/数据血缘/门禁/决策记录/踩坑 | 每次发版同步 |
-| `CHANGELOG.md` | 版本历史唯一来源 | 每次发版新增一节 |
-| `AGENTS.md` | 新会话速通：状态/文件地图/红线/常用命令 | 每次发版同步 |
+| `README.md`（本文件） | 门面：是什么/怎么用/效果多少 | 能力/启动/目录/限制变化 |
+| `HANDOVER.md` | 交接：状态/待办/决策摘要/验证命令/下一步 | 每次会话结束前 |
+| `CHANGELOG.md` | 版本历史唯一来源（只追加） | 每个可感知变化 |
+| `AGENTS.md` | 新会话速通：状态/文件地图/红线/常用命令 | 状态/红线/命令变化 |
 
-原则：① 版本历史只写 CHANGELOG，README 和 HANDOVER 不重复记录变更明细；② 架构/流程/决策只写 HANDOVER，README 放简版；③ 四文档版本号必须一致，发版时一并提交。
+原则：① 版本历史只写 CHANGELOG，README/HANDOVER 不重复变更明细；② 架构/管线/血缘/门禁写 `docs/architecture.md`，决策/踩坑写 `docs/decisions.md`；③ 代码版本只认根 `VERSION`（`4.2.2`），词典/模型版本走产物 manifest；④ 四文档版本号必须一致，发版时一并提交。
 
 ## 快速开始
 
@@ -53,7 +55,7 @@ python run.py info
 
 ## 系统架构
 
-> 原理一句话：**切分靠词典 + Viterbi 动态规划（无学习），分类靠 GBDT 梯度提升树（500 树×4 类，78 维特征），置信度经 isotonic 校准**（ECE 0.0253 val / 0.0215 test，可直接当概率用）。无 GPU 依赖，单条 ~1.4ms（本机实测）。细节见 [HANDOVER §1.0](audit/HANDOVER.md)。
+> 原理一句话：**切分靠词典 + Viterbi 动态规划（无学习），分类靠 GBDT 梯度提升树（500 树×4 类，78 维特征），置信度经 isotonic 校准**（ECE 0.0253 val / 0.0215 test，可直接当概率用）。无 GPU 依赖，单条 ~1.4ms（本机实测）。细节见 [docs/architecture.md](docs/architecture.md) §1.0。
 
 ```
 输入文本
@@ -165,10 +167,13 @@ dict_ner/
 ├── models/              GBDT 模型 (clf_v3.pkl + manifest; clf_v3_baseline_v39/v42/v420.pkl 旧基线归档; clf_v3_compact.pkl = 150树备选小模型, 非现役基线)
 ├── dicts/               词典 (v1.5.0 当前 + 历史版本 + export/ 审计表 + iter_v1.5.0/ 统计中间产物)
 ├── data/                语料与切分 (split/ 四套语料, SQL 三表, eval splits; 原始地图语料已删有备份)
-├── scripts/             数据扫描 (build_gaode_index / validate_d4_map)
+├── scripts/             数据扫描 (build_gaode_index / validate_d4_map) + 产物清单生成/门禁
 ├── tools/               v3 时代训练与词典工具 (stats_v3 / aggregate / patch_v14x / bake / pipeline_base)
-├── audit/               HANDOVER.md + 各代审计/方案报告 (temp/ 为 v1 时代中文审计存档)
+├── docs/                文档地图 + 专题 (architecture 架构/管线/血缘/门禁, decisions 决策/踩坑, artifacts 产物哈希)
+├── audit/               各代审计/方案报告 (L4 只追加; temp/ 为 v1 时代中文审计存档)
 ├── tests/               207 条用例 (tests/legacy/ 71 条 v2 锚定 + 根目录 136 条 v3/core/serve/metrics)
+├── HANDOVER.md          交接文档 (状态/待办/决策摘要/验证/下一步)
+├── AGENTS.md            新会话速通 (状态/文件地图/红线/常用命令)
 └── CHANGELOG.md         完整版本历史
 ```
 

@@ -14,3 +14,14 @@ dicts/*.tmp
 # v4.2.1: 可选 cross-fit 实验模型 (审计证据, 不进版本库)
 /models/exp_*.pkl
 /models/manifest_exp_*.json
+
+# 凭据/环境（GIT-01 第⑥层；值永不入库）
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+credentials*.json
+secrets*.json

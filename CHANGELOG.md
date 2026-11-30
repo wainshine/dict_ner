@@ -3,6 +3,20 @@
 > dict_ner 完整版本历史。文档分工见 README.md「文档体系」一节。
 > 系统版本 (vX.Y.Z) 指代码+算法版本; 词典版本 (v1.x.y) 指词典数据版本, v3.8.0 起四词典统一编号。
 
+## [未发布] — W1 文档整改（审计回执 r01）
+
+> 无代码/模型/词典/数据变更；只动文档、文档位置与 `.gitignore`（回执 `audit/r01/AUDIT-RECEIPT.md`）。
+
+### 新增
+
+- 新增 `docs/` 文档地图 `docs/README.md`（唯一位置约定 + 活文档索引）（M-P2-1；影响：接手路径；验证：`audit_projects.py --projects dict_ner` 的 docs_dir/docs_map 通过）
+
+### 变更
+
+- HANDOVER 由 `audit/HANDOVER.md` 迁到仓根 `HANDOVER.md`，架构/管线/血缘/门禁移入 `docs/architecture.md`，决策/踩坑移入 `docs/decisions.md`（M-P1-1；影响：接手入口与全部链接；验证：`check_handover.py --projects dict_ner`）
+- `README.md`/`AGENTS.md` 的接手手册链接与目录树改为新位置（M-P1-1；影响：门面与速通；验证：`check_links.py --root .`）
+- `.gitignore` 补凭据/环境层（`.env*`、`*.key`、`*.pem`、`credentials*.json` 等）（GIT-01；影响：防误入库；验证：`git check-ignore -v .env`）
+
 ## v4.2.2 (2026-11-02) — 自审计修正: seed43 是 winner's curse，回退 seed42
 
 词典/代码逻辑未变；生产模型回退到 v4.2.0 的固定 seed42（不按 val 挑 seed）。自审计补跑 seed44/45 后推翻 v4.2.1 的「原审计回退不成立」结论：seed42 接近 4-seed 均值，seed43 是 4 个 seed 的最高值。headline 回退为 clean test **0.9035 / 0.9076**、clean 子集 **0.9689**、ECE **0.0253 (val) / 0.0215 (test)**；4-seed 均值（test macro / clean / ECE val / ECE test）**0.9041 / 0.9689 / 0.0198 / 0.0167** 作为上下文披露。测试 **207**。复核报告 `audit/audit_v422_self_audit.md`。
