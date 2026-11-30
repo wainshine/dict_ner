@@ -18,7 +18,7 @@
 
 一句话结论：派发单 P0 无；P1 X-7 的**非破坏部分**（dicts/models manifest + SHA256SUMS + DAT-11 字段）已闭环，**外置部分按 GIT-06 阻塞待业主批准**；P2 五项全部闭环。
 
-**交付态复跑**（验证时 HEAD `c06ef44`；工作树 = 交付树，其后仅回执文字更新）：`audit_projects.py` **问题 0 项**、可达档 **B**（`tier_ok=true`）；`check_handover.py` 不合格 0；`check_links.py` 断链 0；`bash scripts/check.sh` → `SUMMARY: ok=14 fail=0`（207 tests OK）；`check_drift.py` 7→1，仅剩 `models/` 的 DAT-02 告警（属 X-7 外置阻塞）。
+**交付态复跑**（验证时 HEAD `c06ef44`；其后仅文档文字更新（本回执 + HANDOVER 交接行），代码/产物/数据零改动）：`audit_projects.py` **问题 0 项**、可达档 **B**（`tier_ok=true`）；`check_handover.py` 不合格 0；`check_links.py` 断链 0；`bash scripts/check.sh` → `SUMMARY: ok=14 fail=0`（207 tests OK）；`check_drift.py` 7→1，仅剩 `models/` 的 DAT-02 告警（属 X-7 外置阻塞）。
 
 ## 2. 问题闭环明细
 
@@ -179,7 +179,7 @@ SUMMARY: ok=14 fail=0 (mode=default)      （exit 0）
 | 抽查 X-7 | 重跑 `python3 scripts/gen_artifact_manifests.py --check`；`shasum -a 256 -c dicts/SHA256SUMS`；任取一个 `models/manifest_*.json` 对 `sha256` | 待复验 |
 | 抽查 M-P2-2/3 | `bash scripts/check.sh`；`cat VERSION`；改一行 VERSION 验证 `check.sh` 失败（可逆） | 待复验 |
 | 证据有效性 | 回执命令是否可独立运行、输出是否一致（无临时环境变量） | 待复验 |
-| 是否引入新问题 | `python3 ../yiAgent/scripts/audit_projects.py --projects dict_ner --no-write --fail-on none`；`check_links.py`；`check_drift.py` | 交付态实测（HEAD `c06ef44`）：问题 0 项（可达档 B）、断链 0、drift 1 项=GIT-04 阻塞 |
+| 是否引入新问题 | `python3 ../yiAgent/scripts/audit_projects.py --projects dict_ner --no-write --fail-on none`；`check_links.py`；`check_drift.py` | 交付态实测（HEAD `c06ef44`）：问题 0 项（可达档 B）、断链 0、drift 1 项=GIT-04 阻塞；其后仅文档文字更新 |
 
 - 复验人：审计会话｜复验日期：待定｜结论：**待复验**
 - 签字：待业主/审计负责人；**本回执由整改方填写，审计方不得由同一会话签字（AUD-04）**。

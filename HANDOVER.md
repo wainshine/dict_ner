@@ -18,7 +18,7 @@
 | 最近一次验证 | `bash scripts/check.sh` → `SUMMARY: ok=14 fail=0`；`python3 -m unittest discover -s tests/` → 207 条 OK；CLI → `ORG 0.978`（2026-12-01） |
 | **known_gaps / 已知缺口** | ① `honest_gate` vs 旧模型 **FAIL**（own -0.0047 val / -0.0043 test，tol 0.002），真实回退未修复（审计报告 N-01）② `dicts` 42 个 + `models` 5 个 pkl 已入库，哈希已登记（[docs/artifacts.md](./docs/artifacts.md)），外置需业主批准（X-7 剩余）③ 代码批待业主确认：CB-1 `VERSION` 接线、CB-3 `train.py` 写 DAT-11、CB-4 空输入补 `proba` ④ v4.2.1/v4.2.2 tag 缺失（N-03） |
 | W1 回执 | `audit/r01/AUDIT-RECEIPT.md`（问题ID → 状态 → commit → 验证，含阻塞项） |
-| 交付态复跑 | HEAD `c06ef44`：`audit_projects` 问题 0（可达档 B）、`check_handover` 不合格 0、`check_links` 断链 0、`check.sh` ok=14 fail=0、`check_drift` 1 项（models/DAT-02，GIT-04 阻塞） |
+| 交付态复跑 | 交付前实测：`audit_projects` 问题 0（可达档 B）、`check_handover` 不合格 0、`check_links` 断链 0、`check.sh` ok=14 fail=0、`check_drift` 1 项（models/DAT-02，GIT-04 阻塞） |
 | 后台任务 | 无 |
 | 环境状态 | Python 3.14；`requirements.txt` 依赖已装；`data/` 拆分语料与 SQL 三表就位（不入 git）；无凭据/环境变量需求 |
 
