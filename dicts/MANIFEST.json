@@ -4,6 +4,10 @@
   "version": "1.5.0",
   "generated_at": "2026-12-01",
   "hash_algorithm": "sha256",
+  "sha256": "813bdbb7f133fc1d593ad7f7b8888bdd06941bb794954767c1aeda8e269fbb06",
+  "sha256_semantics": "dicts/SHA256SUMS 文件内容的 sha256（清单整体摘要，随文件内容变动）",
+  "count": 51,
+  "size": 421465276,
   "source": "词典构建链：stats 重切 → aggregate → prune/patch 固化 → 四词典统一版本（docs/architecture.md §2.2）",
   "generator": {
     "command": "python3 scripts/gen_artifact_manifests.py --write",
@@ -658,9 +662,21 @@
       "note": "gitignored 本机中间产物，可再生，不入库、不参与哈希校验（GIT-04 外置范围外）"
     },
     {
+      "path": "dicts/MANIFEST.json",
+      "files": 1,
+      "bytes": 40292,
+      "note": "gitignored 本机中间产物，可再生，不入库、不参与哈希校验（GIT-04 外置范围外）"
+    },
+    {
       "path": "dicts/.DS_Store",
       "files": 1,
       "bytes": 10244,
+      "note": "gitignored 本机中间产物，可再生，不入库、不参与哈希校验（GIT-04 外置范围外）"
+    },
+    {
+      "path": "dicts/SHA256SUMS",
+      "files": 1,
+      "bytes": 4533,
       "note": "gitignored 本机中间产物，可再生，不入库、不参与哈希校验（GIT-04 外置范围外）"
     },
     {

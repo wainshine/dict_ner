@@ -203,9 +203,8 @@ def local_untracked() -> list[dict]:
     return out
 
 
-def build_dict_manifest() -> dict:
-    rels = tracked("dicts")
-    files = [dict_entry(rel) for rel in rels]
+def build_dict_manifest(files: list[dict], sums_sha256: str) -> dict:
+    rels = [f["path"] for f in files]
     pkl = [f for f in files if f["path"].endswith(".pkl")]
     return {
         "schema_version": MANIFEST_SCHEMA,
@@ -213,6 +212,10 @@ def build_dict_manifest() -> dict:
         "version": "1.5.0",
         "generated_at": MANIFEST_DATE,
         "hash_algorithm": "sha256",
+        "sha256": sums_sha256,
+        "sha256_semantics": "dicts/SHA256SUMS 文件内容的 sha256（清单整体摘要，随文件内容变动）",
+        "count": len(files),
+        "size": sum(f["bytes"] for f in files),
         "source": "词典构建链：stats 重切 → aggregate → prune/patch 固化 → 四词典统一版本（docs/architecture.md §2.2）",
         "generator": {
             "command": "python3 scripts/gen_artifact_manifests.py --write",
@@ -300,12 +303,14 @@ def enrich_model_manifests(write: bool) -> list[dict]:
     return out
 
 
-def write_sums(paths: list[str], out_path: Path, write: bool) -> None:
-    lines = [f"{sha256_file(BASE / p)}  {p}" for p in paths]
-    body = "\n".join(lines) + "\n"
+def sums_body(paths: list[str]) -> str:
+    return "\n".join(f"{sha256_file(BASE / p)}  {p}" for p in paths) + "\n"
+
+
+def write_sums(body: str, out_path: Path, write: bool) -> None:
     if write:
         out_path.write_text(body, encoding="utf-8")
-    print(f"{'写入' if write else '将写入'} {out_path.relative_to(BASE)}（{len(lines)} 行）")
+    print(f"{'写入' if write else '将写入'} {out_path.relative_to(BASE)}（{body.count(chr(10))} 行）")
 
 
 def verify(check_dicts: bool = True, check_models: bool = True) -> list[str]:
@@ -347,9 +352,16 @@ def verify(check_dicts: bool = True, check_models: bool = True) -> list[str]:
                 if (BASE / rel).stat().st_size != f["bytes"]:
                     errors.append(f"MANIFEST bytes 不符：{rel}")
             # DAT-11 必填字段
-            for key in ("schema_version", "source", "generator", "version", "retention_cut"):
-                if not data.get(key):
+            for key in ("schema_version", "source", "generator", "version", "retention_cut",
+                        "sha256", "count", "size"):
+                if data.get(key) in (None, "", 0):
                     errors.append(f"dicts/MANIFEST.json 缺 DAT-11 字段：{key}")
+            if (DICT_DIR / "SHA256SUMS").exists():
+                body_sha = hashlib.sha256((DICT_DIR / "SHA256SUMS").read_bytes()).hexdigest()
+                if data.get("sha256") != body_sha:
+                    errors.append("dicts/MANIFEST.json 顶层 sha256 与 dicts/SHA256SUMS 内容不一致")
+            if data.get("count") != len(tracked("dicts")):
+                errors.append("dicts/MANIFEST.json count 与已跟踪文件数不一致")
     if check_models:
         sums = MODEL_DIR / "SHA256SUMS"
         if not sums.exists():
@@ -410,15 +422,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     rels = tracked("dicts")
-    manifest = build_dict_manifest()
+    files = [dict_entry(rel) for rel in rels]
+    dict_sums = sums_body(rels)
+    manifest = build_dict_manifest(files, hashlib.sha256(dict_sums.encode("utf-8")).hexdigest())
     model_rows = enrich_model_manifests(write=args.write)
     if args.write:
         (DICT_DIR / "MANIFEST.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{'写入' if args.write else '将写入'} dicts/MANIFEST.json（{manifest['counts']['tracked_files']} 个文件，"
           f"{manifest['counts']['bytes'] / 1048576:.1f} MB）")
-    write_sums(rels, DICT_DIR / "SHA256SUMS", args.write)
-    write_sums([f"models/{p}" for _m, p, _v, _n in MODELS], MODEL_DIR / "SHA256SUMS", args.write)
+    write_sums(dict_sums, DICT_DIR / "SHA256SUMS", args.write)
+    write_sums(sums_body([f"models/{p}" for _m, p, _v, _n in MODELS]), MODEL_DIR / "SHA256SUMS", args.write)
     print(f"{'写入' if args.write else '将补充'} models/manifest_*.json × {len(model_rows)}（DAT-11 字段）")
     if not args.write:
         print("（dry-run：未写任何文件；加 --write 落盘）")

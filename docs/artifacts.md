@@ -21,7 +21,7 @@
 
 | 文件 | 内容 | 维护方式 |
 |---|---|---|
-| `dicts/MANIFEST.json` | dataset/version/source/generator/retention_cut + 逐文件 `path/kind/version/status/bytes/sha256/source/generator` + 未跟踪本机产物汇总 | `python3 scripts/gen_artifact_manifests.py --write` |
+| `dicts/MANIFEST.json` | 顶层 dataset/version/source/generator/retention_cut/**sha256（SHA256SUMS 内容摘要）/count/size** + 逐文件 `path/kind/version/status/bytes/sha256/source/generator` + 未跟踪本机产物汇总 | `python3 scripts/gen_artifact_manifests.py --write` |
 | `dicts/SHA256SUMS` | `sha256  dicts/<file>` × 51 | 同上 |
 | `models/SHA256SUMS` | `sha256  models/<pkl>` × 5 | 同上 |
 | `models/manifest_*.json` | 原训练血缘/指标字段 **不改**，补 DAT-11：`source/sha256/size_bytes/generator/schema_version/artifact_version/rows/retention_cut/parent` | 同上（原地补字段） |
@@ -82,3 +82,4 @@ GIT-04 要求已入库大文件处置：识别 → 评估 → 备份 → `git rm
 2. `v3/train.py` 重训会按旧模板重写 manifest，丢掉 DAT-11 字段 → 代码批 CB-3（`train.py` 生成时写 source/sha256/generator/git_dirty）。
 3. 单文件 30.6MB > GIT-02 的 10MB 告警线（未超 50MB 禁令）；外置后消除。
 4. `.git` 体积 7.4G（审计报告 2026-11-29）→ 历史清理独立议题，不在 W1。
+5. 治理自检 `check_drift.py --projects dict_ner` 仍报 1 项：`.gitignore` 未覆盖 `models/`（DAT-02）。**不擅自加 `models/` 忽略**：该目录同时存放需入库的 `manifest_*.json` 与 `SHA256SUMS`，全目录忽略会连带忽略契约元数据；正确处理是 GIT-04 外置批准后把 pkl 迁出、目录只留 manifest，再补忽略规则。属 §5 阻塞项的一部分，不是遗漏。
