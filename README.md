@@ -2,7 +2,7 @@
 
 中文地名/机构名/POI/品牌识别系统。从非结构化中文文本中切分并标注段落类型，统一分类为 ORG/POI/ADDR/UNKNOWN 四类，输出校准置信度。
 
-- 系统版本: **v4.2.2**（代码版本唯一源: `VERSION`）| 词典: **v1.5.0**（四词典统一编号）| 测试: **207 条全绿**
+- 系统版本: **v4.2.2**（代码版本唯一源: [`VERSION`](VERSION) = `4.2.2`）| 词典: **v1.5.0**（四词典统一编号）| 测试: **207 条全绿**
 - 完整版本历史: [CHANGELOG.md](CHANGELOG.md) | 交接手册: [HANDOVER.md](HANDOVER.md) | 新会话速通: [AGENTS.md](AGENTS.md) | 文档地图: [docs/README.md](docs/README.md) | 对外契约: `CONTRACTS.md`
 
 ## 文档体系（定位与维护原则）
@@ -174,6 +174,7 @@ dict_ner/
 ├── docs/                文档地图 + 专题 (architecture 架构/管线/血缘/门禁, decisions 决策/踩坑, artifacts 产物哈希)
 ├── audit/               各代审计/方案报告 (L4 只追加; temp/ 为 v1 时代中文审计存档)
 ├── tests/               207 条用例 (tests/legacy/ 71 条 v2 锚定 + 根目录 136 条 v3/core/serve/metrics)
+├── VERSION              代码版本唯一源 (X.Y.Z)
 ├── HANDOVER.md          交接文档 (状态/待办/决策摘要/验证/下一步)
 ├── AGENTS.md            新会话速通 (状态/文件地图/红线/常用命令)
 └── CHANGELOG.md         完整版本历史
@@ -283,6 +284,7 @@ python3 -m unittest discover -v -s tests/  # 207 全绿
 Python 3.10+（实测环境 3.14）。v2 模块 (`/v2/` + `pipeline_v2.py`) 纯标准库；`v3/` 需 scikit-learn≥1.5,<2.0（fast_predict 依赖 1.x 内部树结构）, numpy, pandas；`serve.py` 需 fastapi, uvicorn。
 
 ```bash
+bash scripts/check.sh                        # 门禁：版本/文档 + 产物哈希 + 207 测试 + CLI 冒烟（末行 SUMMARY）
 python3 -m unittest discover -v -s tests/    # 207 条 (tests/legacy/ 71 + 根目录 136)
 ```
 

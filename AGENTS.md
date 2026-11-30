@@ -8,18 +8,19 @@
 
 ## 当前状态
 
-- 系统版本 **v4.2.2**（代码版本唯一源 `VERSION`）| 词典 **v1.5.0**（loc/org/poi/brand 四词典统一编号）| 模型 `models/clf_v3.pkl`（固定 seed42）
+- 系统版本 **v4.2.2**（代码版本唯一源 `VERSION`；改完跑 `bash scripts/check.sh`）| 词典 **v1.5.0**（loc/org/poi/brand 四词典统一编号）| 模型 `models/clf_v3.pkl`（固定 seed42）
 - 指标：test macro-F1 **0.9035** | clean accuracy **0.9689** | ECE **0.0253 (val) / 0.0215 (test)** | 单条 1.41ms / 批量 1.39ms/条 (100条, 本机 median)
 - seed 分布（42-45）：test 0.9032~0.9053（均值 0.9041）、clean 0.9674~0.9703（均值 0.9689）、诚实子集 test 0.8972~0.9005（均值 0.8983）；**禁止按 val 挑 seed**（v4.2.1 的 seed43 winner's curse）
 - **已知缺口**：seed42 vs 旧模型 `honest_gate` **FAIL**（-0.0047/-0.0043），真实回退 ~0.35~0.4pt 未修复；cross-fit 可收回但 ECE/校准尺度待解
 - 环境：macOS，Python 3.14，纯标准库 + sklearn/numpy/pandas（仅 v3/ 需要）+ fastapi/uvicorn（仅 serve.py）
 - v4.0.0：v2 代码已迁 `/v2/`（平铺）+ 根 `pipeline_v2.py`；v3 不再 import 任何 v2 模块；HTTP 服务 `serve.py`
 
-## 上手验证三连
+## 上手验证（门禁 + 三连）
 
 ```bash
 cd /Users/wainshine/newAI/dict_ner
 git status                                        # 应干净
+bash scripts/check.sh                             # 门禁：版本/产物哈希 + 207 测试 + CLI 冒烟（末行 SUMMARY）
 python3 -m unittest discover -s tests/            # 207 条全绿
 python3 run.py classify "深圳市南山区华为技术有限公司"   # → ORG (v3 默认入口)
 python3 run.py v2 classify "广东省卫健委"           # → ORG (v2 冻结规则链)
@@ -38,6 +39,8 @@ python3 run.py v2 classify "广东省卫健委"           # → ORG (v2 冻结�
 | `data/` | 语料：split/{org,poi,loc,org_company}、SQL 三表、areas/、eval_split_*.csv（原始地图语料已删有异地备份，见 `docs/architecture.md` §3.1） |
 | `output/` | 评估产物；`v3_feat/` 白名单制（现役 final_train7 + calib_feats + train/val/test_feats + val_pred + synth_feats + unknown_*_feats + pool_clean*_stats.json，其余可再生） |
 | `tests/` | 207 条（tests/legacy/ 71 条 v2 锚定 + 根目录 136 条 v3/core/serve/metrics） |
+| `VERSION` | 代码版本唯一源（`X.Y.Z`，不带 `v`）；`core/config.SYSTEM_VERSION` 为运行时副本 |
+| `scripts/` | 数据扫描 + 产物清单生成（`gen_artifact_manifests.py`）+ 本地门禁 `check.sh` |
 | `HANDOVER.md` | 交接：状态/待办/决策摘要/验证命令/下一步（架构细节已拆到 `docs/`） |
 | `docs/` | 文档地图 + 专题：`architecture.md`（架构/管线/血缘/门禁/重建）、`decisions.md`（决策/踩坑全录）、`artifacts.md`（产物哈希/校验） |
 | `audit/` | 各代方案/审计报告（L4 只追加，含 `r01/` 回执） |

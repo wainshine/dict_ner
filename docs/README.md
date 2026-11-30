@@ -32,6 +32,7 @@
 ```text
 dict_ner/
 ├── README.md / AGENTS.md / HANDOVER.md / CHANGELOG.md
+├── VERSION                  # 代码版本唯一源，X.Y.Z
 ├── docs/
 │   ├── README.md            # 本文件：文档地图
 │   ├── architecture.md      # 架构/管线/血缘/门禁/重建
@@ -39,7 +40,7 @@ dict_ner/
 │   ├── artifacts.md         # 产物清单/哈希/校验
 │   └── requests/            # 跨仓工单（当前无待办）
 ├── audit/                   # 审计报告（只追加）+ rNN/ 轮次目录
-├── v3/ v2/ core/ tools/ scripts/ tests/
+├── v3/ v2/ core/ tools/ scripts/check.sh tests/
 ├── dicts/ models/           # 产物（哈希见 SHA256SUMS / MANIFEST）
 └── data/ output/            # 本机数据与评估产物（不入 git）
 ```
