@@ -16,7 +16,9 @@
 | 未整改 | 0 | — |
 | 申请豁免 | 0 | — |
 
-一句话结论：派发单 P0 无；P1 X-7 的**非破坏部分**（dicts/models manifest + SHA256SUMS + DAT-11 字段）已闭环，**外置部分按 GIT-06 阻塞待业主批准**；P2 五项全部闭环；§5 复跑 `audit_projects.py` 达到期望档 B、`check_handover.py` 不合格 0、`check_drift.py` 由 7 项降至 1 项（仅剩 models/ 的 DAT-02 告警，同属 X-7 外置阻塞）。
+一句话结论：派发单 P0 无；P1 X-7 的**非破坏部分**（dicts/models manifest + SHA256SUMS + DAT-11 字段）已闭环，**外置部分按 GIT-06 阻塞待业主批准**；P2 五项全部闭环。
+
+**交付态复跑**（工作树 = 交付树，仅回执文字差异）：`audit_projects.py` **问题 0 项**、可达档 **B**（`tier_ok=true`）；`check_handover.py` 不合格 0；`check_links.py` 断链 0；`bash scripts/check.sh` → `SUMMARY: ok=14 fail=0`（207 tests OK）；`check_drift.py` 7→1，仅剩 `models/` 的 DAT-02 告警（属 X-7 外置阻塞）。
 
 ## 2. 问题闭环明细
 
@@ -115,6 +117,34 @@
 
 契约中 `INV-6` 如实记录"空输入响应缺 `proba`"的现状（实测 `V3Classifier().classify('')` 返回 `{"text":"","category":"UNKNOWN","confidence":1.0,"best":None,"all":None}`），修复列 CB-4，不在 W1 改代码。
 
+### 交付态复跑（末笔提交后，工作树与交付树一致）
+
+```text
+$ python3 ../yiAgent/scripts/audit_projects.py --projects dict_ner --no-write --fail-on none
+完成：1 个项目｜问题 0 项（P0=0 P1=0 P2=0 P3=0）
+checks: readme/agents/handover/changelog/docs_dir/docs_map/gitignore/tests/ci/version/contracts/decisions 全 pass
+achieved_tier=B  expected=B  tier_ok=True
+时间：2026-12-01 00:41
+
+$ python3 ../yiAgent/scripts/check_handover.py --projects dict_ner
+check_handover 1.0.0｜项目 1｜不合格 0
+  ✅ dict_ner
+
+$ python3 ../yiAgent/scripts/check_links.py --root .
+扫描 61 个 Markdown 文件，检查 85 条相对链接/锚点｜✅ 未发现断链
+
+$ python3 ../yiAgent/scripts/check_drift.py --projects dict_ner
+漂移 1 项：[gitignore] .gitignore — 数据目录 models/ 未被 .gitignore 覆盖（DAT-02）
+（version / version-copy / manifest×5 / contracts 项均已清零）
+
+$ bash scripts/check.sh
+[1/4] 版本唯一源与文档包 ✅  [2/4] 产物清单与哈希 ✅
+[3/4] unittest discover（207 条）✅ Ran 207 tests in 59.690s OK
+[4/4] run.py classify → ORG ✅
+SUMMARY: ok=14 fail=0 (mode=default)      （exit 0）
+时间：2026-12-01 00:41
+```
+
 ## 4. 未闭环与豁免
 
 | 问题ID | 状态 | 卡点 | 计划完成 | 申请豁免？ |
@@ -149,7 +179,7 @@
 | 抽查 X-7 | 重跑 `python3 scripts/gen_artifact_manifests.py --check`；`shasum -a 256 -c dicts/SHA256SUMS`；任取一个 `models/manifest_*.json` 对 `sha256` | 待复验 |
 | 抽查 M-P2-2/3 | `bash scripts/check.sh`；`cat VERSION`；改一行 VERSION 验证 `check.sh` 失败（可逆） | 待复验 |
 | 证据有效性 | 回执命令是否可独立运行、输出是否一致（无临时环境变量） | 待复验 |
-| 是否引入新问题 | `python3 ../yiAgent/scripts/audit_projects.py --projects dict_ner --no-write --fail-on none`；`check_links.py`；`check_drift.py` | 待复验（提交前实测：问题 1 项=P3 工作区未提交（即本回执）；末笔提交后复跑应为 0 项。可达档 B、断链 0、drift 1 项=GIT-04 阻塞） |
+| 是否引入新问题 | `python3 ../yiAgent/scripts/audit_projects.py --projects dict_ner --no-write --fail-on none`；`check_links.py`；`check_drift.py` | 交付态实测：问题 0 项（可达档 B）、断链 0、drift 1 项=GIT-04 阻塞 |
 
 - 复验人：审计会话｜复验日期：待定｜结论：**待复验**
 - 签字：待业主/审计负责人；**本回执由整改方填写，审计方不得由同一会话签字（AUD-04）**。
