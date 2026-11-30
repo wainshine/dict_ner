@@ -1,10 +1,10 @@
 # dict_ner 交接文档（HANDOVER）
 
 > 文档ID：`dict_ner-HO-001`｜状态：生效｜归属：主会话｜生效：`2026-12-01`
-> 更新：`2026-12-01 01:20`｜更新者：DSH 编码会话（W1 整改）｜会话类型：编码
+> 更新：`2026-12-01 00:45`｜更新者：DSH 编码会话（W1 整改）｜会话类型：编码
 > session-id：`未暴露（DSH Web 会话）`｜goal：W1 非代码整改闭环（派发单 X-7 / M-P1-1 / M-P2-1～4）
 > 下一步执行者：主会话（裁决外置与代码批）｜编码会话（执行批准项）
-> audit-round：`r01`｜audit-baseline：`b08ed67`（2026-11-05，W1 整改前 HEAD；对应 `yiAgent/reports/w1-dispatch/dict_ner.md`、`yiAgent/reports/audits/dict_ner-2026-11-29.md`）
+> audit-round：`r01`｜回执：`audit/r01/AUDIT-RECEIPT.md`｜audit-baseline：`b08ed67`（2026-11-05，W1 整改前 HEAD；对应 `yiAgent/reports/w1-dispatch/dict_ner.md`、`yiAgent/reports/audits/dict_ner-2026-11-29.md`）
 > 关联：[README](./README.md)、[AGENTS](./AGENTS.md)、[CHANGELOG](./CHANGELOG.md)、[CONTRACTS](./CONTRACTS.md)、[docs 文档地图](./docs/README.md)
 
 ## 1. 状态快照
@@ -15,8 +15,9 @@
 | Git 分支 / HEAD | `main` / 末笔提交 `git rev-parse --short HEAD`（W1 整改基线 `b08ed67`） |
 | 未提交改动 | 无（W1 整改按逻辑批次提交，每批验证通过后再提交） |
 | 版本域 | 产品版本（SemVer `4.2.2`）；词典/模型产物版本独立（`v1.5.0` / `v4.2.2`） |
-| 最近一次验证 | `bash scripts/check.sh` → `SUMMARY: ok=N fail=0`；`python3 -m unittest discover -s tests/` → 207 条 OK；CLI → `ORG 0.978`（2026-12-01） |
-| **known_gaps / 已知缺口** | ① `honest_gate` vs 旧模型 **FAIL**（own -0.0047 val / -0.0043 test，tol 0.002），真实回退未修复（审计报告 N-01）② `dicts` 42 个 + `models` 5 个 pkl 已入库，哈希已登记（[docs/artifacts.md](./docs/artifacts.md)），外置需业主批准（X-7 剩余）③ `core/config.py` 的 `SYSTEM_VERSION` 仍是 `VERSION` 的运行时副本（值一致，改版本需同步），唯一源接线待代码批 CB-1 ④ v4.2.1/v4.2.2 tag 缺失（N-03） |
+| 最近一次验证 | `bash scripts/check.sh` → `SUMMARY: ok=14 fail=0`；`python3 -m unittest discover -s tests/` → 207 条 OK；CLI → `ORG 0.978`（2026-12-01） |
+| **known_gaps / 已知缺口** | ① `honest_gate` vs 旧模型 **FAIL**（own -0.0047 val / -0.0043 test，tol 0.002），真实回退未修复（审计报告 N-01）② `dicts` 42 个 + `models` 5 个 pkl 已入库，哈希已登记（[docs/artifacts.md](./docs/artifacts.md)），外置需业主批准（X-7 剩余）③ 代码批待业主确认：CB-1 `VERSION` 接线、CB-3 `train.py` 写 DAT-11、CB-4 空输入补 `proba` ④ v4.2.1/v4.2.2 tag 缺失（N-03） |
+| W1 回执 | `audit/r01/AUDIT-RECEIPT.md`（问题ID → 状态 → commit → 验证，含阻塞项） |
 | 后台任务 | 无 |
 | 环境状态 | Python 3.14；`requirements.txt` 依赖已装；`data/` 拆分语料与 SQL 三表就位（不入 git）；无凭据/环境变量需求 |
 
@@ -24,10 +25,11 @@
 
 **最近完成的事**（最多 5 条，倒序）：
 
-1. 新增 [CONTRACTS.md](./CONTRACTS.md) 对外契约（入向数据表 / 四词典+模型+HTTP/CLI 出向 / 9 条不变量 / 9 类失败模式 / 真实响应样例）（M-P2-4）；验证：`check_drift.py` 的 contracts 项通过、`check_links.py` 无断链。
-2. 产物清单非破坏整改：`dicts/MANIFEST.json`（51 文件 / 401.9MB）+ `dicts/SHA256SUMS` + `models/SHA256SUMS`（5 pkl / 56.5MB）+ 5 个模型 manifest 补 DAT-11 字段（X-7）；验证：`python3 scripts/gen_artifact_manifests.py --check` 通过、`shasum -a 256 -c` 全 OK。
-3. 新增根 [`VERSION`](./VERSION)（`4.2.2`，不带 `v`）作代码版本唯一源 + `scripts/check.sh` 本地门禁（M-P2-2 / M-P2-3）；验证：`bash scripts/check.sh --quick` → `ok=12 fail=0`。
-4. HANDOVER 从 `audit/` 迁到仓根并拆分为 [HANDOVER](./HANDOVER.md) + [docs/architecture.md](./docs/architecture.md) + [docs/decisions.md](./docs/decisions.md)，补齐 [docs/README.md](./docs/README.md) 文档地图（M-P1-1 / M-P2-1）；验证：`check_handover.py` 五段/字段通过。
+1. 新增 [CONTRACTS.md](./CONTRACTS.md) 对外契约 v1.0（入向数据表 / 四词典+模型+HTTP/CLI 出向 / 9 条不变量 / 9 类失败模式 / 真实响应样例）（M-P2-4）；验证：`check_drift.py` contracts 项清零、`check_links.py` 无断链。
+2. 产物清单非破坏整改：`dicts/MANIFEST.json`（51 文件 / 401.9MB，含顶层 sha256/count/size）+ `dicts/SHA256SUMS` + `models/SHA256SUMS`（5 pkl / 56.5MB）+ 5 个模型 manifest 补 DAT-11 字段（X-7）；验证：`python3 scripts/gen_artifact_manifests.py --check` 通过、`shasum -a 256 -c` 全 OK。
+3. 新增根 [`VERSION`](./VERSION)（`4.2.2`，不带 `v`）作代码版本唯一源 + `scripts/check.sh` 本地门禁（M-P2-2 / M-P2-3）；验证：`bash scripts/check.sh` → `SUMMARY: ok=14 fail=0`。
+4. HANDOVER 从 `audit/` 迁到仓根并拆分为 [HANDOVER](./HANDOVER.md) + [docs/architecture.md](./docs/architecture.md) + [docs/decisions.md](./docs/decisions.md)，补齐 [docs/README.md](./docs/README.md) 文档地图与凭据层 `.gitignore`（M-P1-1 / M-P2-1）；验证：`check_handover.py` 五段/字段通过。
+5. W1 回执落盘 `audit/r01/AUDIT-RECEIPT.md`：6 项派发问题逐条给 commit/命令/输出，P0=0、P2 全闭环、P1 剩外置部分按 GIT-06 写阻塞。
 
 ## 2. 待办
 
@@ -94,8 +96,9 @@ python3 scripts/check_drift.py --projects dict_ner
 | 全量测试 | `python3 -m unittest discover -s tests/` | 207 条 OK | 2026-12-01 通过（64.7s） |
 | CLI 冒烟 | `python3 run.py classify "深圳市南山区华为技术有限公司"` | `ORG` / 0.978 | 2026-12-01 通过 |
 | 交接口径 | `python3 ../yiAgent/scripts/check_handover.py --projects dict_ner` | 不合格 0 | 2026-12-01 通过 |
-| 聚合门禁 | `bash scripts/check.sh` | 退出码 0 + 末行 `SUMMARY: ok=N fail=0` | 2026-12-01 通过（见 §1） |
+| 聚合门禁 | `bash scripts/check.sh` | 退出码 0 + 末行 `SUMMARY: ok=14 fail=0` | 2026-12-01 通过 |
 | 产物清单 | `python3 scripts/gen_artifact_manifests.py --check` | 退出码 0 + SUMMARY 一致 | 2026-12-01 通过（51 + 5） |
+| 治理文档包 | `python3 ../yiAgent/scripts/audit_projects.py --projects dict_ner --no-write --fail-on none` | 问题 0 项 | 2026-12-01 通过（基线 5 项） |
 | 哈希 | `shasum -a 256 -c dicts/SHA256SUMS` / `models/SHA256SUMS` | 全 OK | 2026-12-01 通过 |
 | 文档漂移 | `python3 ../yiAgent/scripts/check_drift.py --projects dict_ner` | 漂移 1（models gitignore，GIT-04 阻塞） | 2026-12-01 复核：7→1，manifest/contracts 项已清；剩 DAT-02 需外置批准 |
 | 已知失败 | `python3 v3/honest_gate.py --candidate models/clf_v3.pkl --baseline models/clf_v3_baseline_v420.pkl` | 现状 FAIL（own -0.0043 test），非本轮回归 | 已知 P1 |
