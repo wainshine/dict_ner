@@ -32,8 +32,6 @@
 ```text
 dict_ner/
 ├── README.md / AGENTS.md / HANDOVER.md / CHANGELOG.md
-├── VERSION                  # 代码版本唯一源，X.Y.Z
-├── CONTRACTS.md             # 对外契约
 ├── docs/
 │   ├── README.md            # 本文件：文档地图
 │   ├── architecture.md      # 架构/管线/血缘/门禁/重建
@@ -64,6 +62,7 @@ dict_ner/
 | 5 | 本文件 | [`docs/README.md`](./README.md) | 生效 | 2026-12-01 | 主会话 | 文档地图（位置约定 + 活文档索引） |
 | 6 | 架构与管线 | [`docs/architecture.md`](./architecture.md) | 生效 | 2026-12-01 | 主会话 | 原 `audit/HANDOVER.md` §1–§4、§8 迁入 |
 | 7 | 决策与踩坑 | [`docs/decisions.md`](./decisions.md) | 生效 | 2026-12-01 | 主会话 | 原 `audit/HANDOVER.md` §6–§7 迁入 |
+| 8 | 产物清单与校验 | [`docs/artifacts.md`](./artifacts.md) | 生效 | 2026-12-01 | 主会话 | 词典/模型 pkl 的版本、sha256、来源、外置计划 |
 
 状态口径：**生效**（可作为依据）｜**草稿**（不可作为审计依据）｜**废弃**（保留原文 + 替代指针）。
 

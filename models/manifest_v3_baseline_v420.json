@@ -89,5 +89,23 @@
   "calib_path": "output/v3_feat/calib_feats.csv",
   "calib_md5": "75645fcda93a80c81a21abb1a0ead769",
   "split_method": "group_by_text: StratifiedGroupKFold(5, seed=42); fold0-2=train,3=val,4=test",
-  "note": "v4.2.0 文本分组切分 clean 基线: val/test/calib 与 train 文本重叠=0; test macro-F1 0.9035, ECE(val) 0.0253"
+  "note": "v4.2.0 文本分组切分 clean 基线: val/test/calib 与 train 文本重叠=0; test macro-F1 0.9035, ECE(val) 0.0253",
+  "schema_version": "1.0",
+  "artifact_version": "v4.2.0-clean",
+  "artifact_path": "models/clf_v3_baseline_v420.pkl",
+  "artifact_note": "v4.2.0 分组切分 clean 基线归档",
+  "sha256": "1e17fc269d516ca72f1b832b0850b7583e5697861eb8ac713e3d1cd9e77154de",
+  "size_bytes": 14269943,
+  "source": "output/v3_feat/final_train7.csv + output/v3_feat/calib_feats.csv + train_md5=8319138998bdc2a88b35d1ed9cca4421 + calib_md5=75645fcda93a80c81a21abb1a0ead769",
+  "generator": {
+    "command": "python3 v3/train.py --train output/v3_feat/final_train7.csv --calib-set output/v3_feat/calib_feats.csv",
+    "script": "v3/train.py",
+    "git_dirty": null,
+    "provenance_note": "历史训练未记录 git_dirty；命令按 manifest 的 train/calib/params 重建，参数以 manifest.params 为准"
+  },
+  "rows": 2629943,
+  "rows_semantics": "训练样本行数（n_train）",
+  "parent": null,
+  "parent_note": "无派生父产物；数据血缘见 source 与 train/calib 路径",
+  "retention_cut": "永久保留（发布基线/证伪留档；实验模型 models/exp_* 不入库）"
 }

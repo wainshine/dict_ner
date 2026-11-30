@@ -84,5 +84,23 @@
     "accuracy": 0.9054,
     "macro_f1": 0.9052,
     "total": 38512
-  }
+  },
+  "schema_version": "1.0",
+  "artifact_version": "v3.9-v1.5.0",
+  "artifact_path": "models/clf_v3_baseline_v39.pkl",
+  "artifact_note": "v3.9 旧基线归档",
+  "sha256": "67da043446d99b768a15283ec01e2ac497166ea30880637b255844b27c071c4d",
+  "size_bytes": 14275855,
+  "source": "output/v3_feat/final_train3.csv + train_md5=22c16af238ab5261a6faad43c0dfd149",
+  "generator": {
+    "command": "python3 v3/train.py --train output/v3_feat/final_train3.csv",
+    "script": "v3/train.py",
+    "git_dirty": null,
+    "provenance_note": "历史训练未记录 git_dirty；命令按 manifest 的 train/calib/params 重建，参数以 manifest.params 为准"
+  },
+  "rows": 2686496,
+  "rows_semantics": "训练样本行数（n_train）",
+  "parent": null,
+  "parent_note": "无派生父产物；数据血缘见 source 与 train/calib 路径",
+  "retention_cut": "永久保留（发布基线/证伪留档；实验模型 models/exp_* 不入库）"
 }

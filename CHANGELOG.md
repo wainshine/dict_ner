@@ -5,11 +5,15 @@
 
 ## [未发布] — W1 文档整改（审计回执 r01）
 
-> 无代码/模型/词典/数据变更；只动文档、文档位置与 `.gitignore`（回执 `audit/r01/AUDIT-RECEIPT.md`）。
+> 无业务代码/模型/词典/数据变更；只动文档、文档位置、`.gitignore` 与只读产物清单脚本（回执 `audit/r01/AUDIT-RECEIPT.md`）。
 
 ### 新增
 
 - 新增 `docs/` 文档地图 `docs/README.md`（唯一位置约定 + 活文档索引）（M-P2-1；影响：接手路径；验证：`audit_projects.py --projects dict_ner` 的 docs_dir/docs_map 通过）
+- 新增 `dicts/MANIFEST.json`（51 文件 / 401.9MB）与 `dicts/SHA256SUMS`、`models/SHA256SUMS`（5 pkl / 56.5MB）（X-7；影响：词典/模型产物可校验、可追溯来源；验证：`python3 scripts/gen_artifact_manifests.py --check` 退出 0）
+- 新增 `scripts/gen_artifact_manifests.py`（只读默认，`--write` 落盘，`--check` 校验）（X-7；验证：`--check` 输出 SUMMARY 且 sha256 全匹配）
+- 5 个 `models/manifest_*.json` 原地补 DAT-11 字段（source/sha256/size_bytes/generator/schema_version/artifact_version/rows/retention_cut）（X-7；影响：模型血缘可校验；验证：同上 `--check`）
+- 新增 `docs/artifacts.md` 产物清单/哈希/外置计划说明（X-7；影响：下游取数与 GIT-06 决策依据；验证：`shasum -a 256 -c dicts/SHA256SUMS`）
 
 ### 变更
 

@@ -88,6 +88,8 @@ python run.py info
 
 **统一版本号政策**：任一词典变更，四词典版本号一起升。旧版保留：v1.2.x（v2 baseline）、v1.1.x（兜底，不可删）。
 
+**产物哈希**：词典 42 个 pkl + 证据 JSON 的 sha256/来源/生成命令见 `dicts/MANIFEST.json` 与 `dicts/SHA256SUMS`；模型 5 个 pkl 见 `models/SHA256SUMS`。校验：`python3 scripts/gen_artifact_manifests.py --check`（说明见 [docs/artifacts.md](docs/artifacts.md)）。
+
 **可读审计面**：`dicts/export/{org,poi}_{d1,d3,d4}_export.csv` 词频表，可直接人工抽查。
 
 ### 运行时数据表

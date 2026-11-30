@@ -33,8 +33,8 @@ python3 run.py v2 classify "广东省卫健委"           # → ORG (v2 冻结�
 | `v2/` + 根 `pipeline_v2.py` | **v2 冻结 baseline**：识别器平铺（loc_recognizer/loc_builder/loc_importer/org_recognizer/poi_recognizer/brand_model/eval）+ v2/tools/（v2 时代 launch/worker/eval 工具） |
 | `core/` | 共享：types(SegType) / config(VERSION 词典版 + SYSTEM_VERSION 系统版) / csv_index / suffix_matcher / suffix_classify |
 | `serve.py` | FastAPI 服务：POST /classify /classify_batch、GET /health；压测见 output/v4_serve_bench.md（v4.0.3 旧模型；v4.2.2 未复测） |
-| `models/` | clf_v3.pkl（GBDT+校准+乘数，固定 seed42）+ manifest_v3.json；clf_v3_baseline_v39/v42/v420.pkl 归档；clf_v3_compact.pkl（备选小模型，非现役） |
-| `dicts/` | *v1.5.0.pkl 当前；v1.2.x=v2 baseline 保留；v1.1.x 兜底不可删；export/ 可读词频审计表；iter_v1.5.0/ stats 中间产物 |
+| `models/` | clf_v3.pkl（GBDT+校准+乘数，固定 seed42）+ manifest_v3.json；clf_v3_baseline_v39/v42/v420.pkl 归档；clf_v3_compact.pkl（备选小模型，非现役）；哈希见 models/SHA256SUMS |
+| `dicts/` | *v1.5.0.pkl 当前；v1.2.x=v2 baseline 保留；v1.1.x 兜底不可删；export/ 可读词频审计表；iter_v1.5.0/ stats 中间产物；哈希见 dicts/MANIFEST.json + dicts/SHA256SUMS |
 | `data/` | 语料：split/{org,poi,loc,org_company}、SQL 三表、areas/、eval_split_*.csv（原始地图语料已删有异地备份，见 `docs/architecture.md` §3.1） |
 | `output/` | 评估产物；`v3_feat/` 白名单制（现役 final_train7 + calib_feats + train/val/test_feats + val_pred + synth_feats + unknown_*_feats + pool_clean*_stats.json，其余可再生） |
 | `tests/` | 207 条（tests/legacy/ 71 条 v2 锚定 + 根目录 136 条 v3/core/serve/metrics） |
