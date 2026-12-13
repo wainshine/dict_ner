@@ -13,7 +13,7 @@
 | 项 | 值 |
 |---|---|
 | 当前版本 | `v4.2.2`（代码版本唯一源：根 [`VERSION`](./VERSION) = `4.2.2`，`core/config.SYSTEM_VERSION` 由它派生；词典版本 `v1.5.0` 走产物 manifest，见 [docs/artifacts.md](./docs/artifacts.md)） |
-| Git 分支 / HEAD | `main` / 本轮整改提交 `01e96a3`（review-1213 自审基线 `83406a5`；回执/HANDOVER 提交以 `git log -1 -- audit/review-1213/AUDIT-RECEIPT.md` 为准） |
+| Git 分支 / HEAD | `main` / 末笔提交 `git rev-parse --short HEAD`（回执与 HANDOVER 同笔提交；本轮代码整改提交 `01e96a3`，review-1213 自审基线 `83406a5`） |
 | 未提交改动 | 无（交付前实测 `git status --porcelain` 为空） |
 | 版本域 | 产品版本（SemVer `4.2.2`）；词典/模型产物版本独立（`v1.5.0` / `v4.2.2`） |
 | 最近一次验证 | `bash scripts/check.sh` → `SUMMARY: ok=14 fail=0`；`python3 -m unittest discover -s tests/` → 207 条 OK；CLI → `ORG`；`bash scripts/check.sh --full` → `ok=14 fail=3`（gate 词典代差 / honest_gate P1 / drift DAT-02，均已知，见 §4）（2026-12-13） |

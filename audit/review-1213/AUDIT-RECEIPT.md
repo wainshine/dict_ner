@@ -241,5 +241,9 @@
 | 诊断门禁（不掩盖） | `bash scripts/check.sh --full` | `ok=14 fail=3`：drift DAT-02（A-06）/ gate 词典代差（已知）/ honest_gate FAIL（A-07）→ 如实 |
 | 治理自检 | `cd /Users/wainshine/newAI/yiAgent && python3 scripts/project_selfcheck.py --project dict_ner --json` | `result: FAIL`；唯一失败门禁为 `check_drift`（DAT-02 既有阻塞）；`audit_projects` issues=0、`check_handover` 不合格 0、`check_secrets` 0 项、`check_test_gate` ✅ → 与 §4 一致 |
 
+- **交付态复跑**（自审交付 HEAD `44d5c1a`；其后仅本回执/HANDOVER 文档打磨，零代码改动）：
+  - `git status --porcelain` → 空；`bash scripts/check.sh` → `SUMMARY: ok=14 fail=0`（`Ran 207 tests ... OK`、CLI `ORG`）
+  - `project_selfcheck.py --project dict_ner --json` → `result: FAIL`，唯一失败门禁 `check_drift`（DAT-02 既有阻塞）；`audit_projects` issues=0、`check_handover` 不合格 0、`check_secrets` 0 项风险、`check_test_gate` ✅
+  - `check_links` 断链 0（63 文件/82 链接）；`check_drift` 1 项（A-06）；HEAD 即本回执最后修改提交（`git log -1 --format=%h -- audit/review-1213/AUDIT-RECEIPT.md`）
 - 复验人：DSH 主会话（自审，非独立）｜复验日期：`2026-12-13`｜结论：自审侧 5 项已闭环、1 项部分完成、4 项未整改；不替代 L2。
 - 签字：不需要人工 md 签字；验收结论以 `reports/CURRENT.md` 当前记录与审计台账（`reports/audits/INDEX.md`）为准（AUD-27）；治理仓 ACCEPTANCE 台账仅历史，不再作为现行依据。
