@@ -11,7 +11,7 @@
 #
 # 说明:
 #   · 默认不包含 `v3/engine/gate.py`（与 legacy v1.2.x 词典对比，现状预期 FAIL，属词典代差）、
-#     `v3/honest_gate.py`（已知 P1：own -0.0047/-0.0043 未修复）与治理仓 check_drift
+#     `v3/honest_gate.py`（与上一代生产模型 v42 对比，已知 P1：own -0.0047/-0.0043 未修复）与治理仓 check_drift
 #     （剩 CONTRACTS/模型 gitignore 存量，见 HANDOVER §2）；它们都在 --full 诊断模式。
 #   · 只读：不写任何仓库文件；清单校验用 scripts/gen_artifact_manifests.py --check。
 set -uo pipefail
@@ -105,10 +105,10 @@ if [[ "$MODE" == "full" ]]; then
   else
     echo "  ⚠️  gate.py FAIL（词典代差，预期）"; tail -2 "$TMP/gate" | sed 's/^/       /'; FAIL=$((FAIL + 1))
   fi
-  if python3 v3/honest_gate.py --candidate models/clf_v3.pkl --baseline models/clf_v3_baseline_v420.pkl >"$TMP/honest" 2>&1; then
+  if python3 v3/honest_gate.py --candidate models/clf_v3.pkl --baseline models/clf_v3_baseline_v42.pkl >"$TMP/honest" 2>&1; then
     echo "  ✅ honest_gate"; OK=$((OK + 1))
   else
-    echo "  ⚠️  honest_gate FAIL（已知 P1，未修复）"; tail -2 "$TMP/honest" | sed 's/^/       /'; FAIL=$((FAIL + 1))
+    echo "  ⚠️  honest_gate FAIL（vs v42 已知 P1，未修复）"; tail -2 "$TMP/honest" | sed 's/^/       /'; FAIL=$((FAIL + 1))
   fi
 fi
 

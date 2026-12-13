@@ -17,6 +17,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from core.config import VERSION as DICT_VERSION
 from core.types import SegType, LEVEL_ORDER
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -50,11 +51,11 @@ def classify_anomaly(types):
 def scan(system, chunk_path, n, out_path):
     from v3.engine.configs import build_org_engine, build_poi_engine, build_loc_engine
     if system == "org":
-        eng = build_org_engine("v1.5.0")
+        eng = build_org_engine(DICT_VERSION)
     elif system == "poi":
-        eng = build_poi_engine("poi_v1.5.0.pkl")
+        eng = build_poi_engine(f"poi_{DICT_VERSION}.pkl")
     else:
-        eng = build_loc_engine("loc_v1.5.0")
+        eng = build_loc_engine(f"loc_{DICT_VERSION}")
 
     seq_counts = Counter()
     seq_example = {}
@@ -92,7 +93,7 @@ def scan(system, chunk_path, n, out_path):
 
 
 def report(paths):
-    lines = ["# 结构异常挖掘报告 (v1.5.0 现役引擎, 20万抽样/体系)", ""]
+    lines = [f"# 结构异常挖掘报告 ({DICT_VERSION} 现役引擎, 20万抽样/体系)", ""]
     for p in paths:
         r = json.load(open(p, encoding="utf-8"))
         lines += [f"## {r['system']} ({r['chunk']}, {r['total']:,} 条)", "",

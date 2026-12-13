@@ -10,9 +10,12 @@
   - argmax: 不乘 multipliers (最接近原始概率)
 
 默认从 manifest 读取 train_path/train_extra_path 构造排除集, 并校验 md5.
+基线取**上一代生产模型** (clf_v3_baseline_v42.pkl). 归档
+`clf_v3_baseline_v420.pkl` 与现役同 final_train7/超参, 实测预测概率与乘数
+完全一致 (own Δ=0.0000), 只能验证重训等价性, 不能当回归门禁。
 用法:
   python3 v3/honest_gate.py \
-    --candidate models/clf_v3.pkl --baseline models/clf_v3_baseline_v420.pkl
+    --candidate models/clf_v3.pkl --baseline models/clf_v3_baseline_v42.pkl
 
 退出码: 0=PASS, 1=FAIL. 默认要求候选在 val/test 的 own macro-F1
 不低于 baseline - tol (默认 0.002). 单 seed 噪声可达 ±0.004, 判 FAIL 前

@@ -65,6 +65,10 @@ class TestBrandModelReal(unittest.TestCase):
             raise unittest.SkipTest("brand_v1.5.0.pkl not found")
 
     def test_real_scores(self):
+        from core.config import VERSION
+        m_default = BrandModel(DICT_DIR)
+        self.assertEqual(m_default.version, VERSION)
+        self.assertTrue(m_default.load())
         self.assertGreater(self.m.brand_score("华为"),
                            self.m.brand_score("有限公司"))
         self.assertLess(self.m.brand_score("有限公司"), 0.03)

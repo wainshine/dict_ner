@@ -15,6 +15,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from core.config import VERSION as DICT_VERSION
 from core.types import SegType, LEVEL_ORDER
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,10 +28,10 @@ NON_ADMIN = {SegType.BRAND, SegType.INDUSTRY, SegType.POI, SegType.ORG_SUFFIX}
 def build_engine(system):
     from v3.engine.configs import build_org_engine, build_poi_engine, build_loc_engine
     if system == "org":
-        return build_org_engine("v1.5.0")
+        return build_org_engine(DICT_VERSION)
     if system == "poi":
-        return build_poi_engine("poi_v1.5.0.pkl")
-    return build_loc_engine("loc_v1.5.0")
+        return build_poi_engine(f"poi_{DICT_VERSION}.pkl")
+    return build_loc_engine(f"loc_{DICT_VERSION}")
 
 
 def scan(system, chunk_path, out_path):

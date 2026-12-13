@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "dataset": "dict_ner-dicts",
   "version": "1.5.0",
-  "generated_at": "2026-12-01",
+  "generated_at": "2026-12-11",
   "hash_algorithm": "sha256",
   "sha256": "813bdbb7f133fc1d593ad7f7b8888bdd06941bb794954767c1aeda8e269fbb06",
   "sha256_semantics": "dicts/SHA256SUMS 文件内容的 sha256（清单整体摘要，随文件内容变动）",
@@ -145,7 +145,7 @@
       "kind": "brand",
       "version": "v1.5.0",
       "status": "current",
-      "status_note": "现役词典（core.config.VERSION）",
+      "status_note": "现役词典（core.config.VERSION=v1.5.0）",
       "source": "v3 词典自举链（brand，v1.5.0）；语料/统计中间产物见 docs/architecture.md §2.2",
       "generator": "python3 -c \"from v3.brand_model import BrandModel; m=BrandModel('dicts', version='v1.5.0'); m.train_from_d2_csv('dicts/iter_v1.5.0/org_d2_freqs_v1.5.0.csv', min_freq=3, min_bigram_count=10); m.save()\""
     },
@@ -301,7 +301,7 @@
       "kind": "loc",
       "version": "v1.5.0",
       "status": "current",
-      "status_note": "现役词典（core.config.VERSION）",
+      "status_note": "现役词典（core.config.VERSION=v1.5.0）",
       "source": "v3 词典自举链（loc，v1.5.0）；语料/统计中间产物见 docs/architecture.md §2.2",
       "generator": "python3 tools/loc_build_v140.py && python3 tools/merge_gaode_roads.py && python3 tools/clean_loc_villages.py（版本号复用，见 docs/architecture.md §2.2 第 4 步）"
     },
@@ -433,7 +433,7 @@
       "kind": "org",
       "version": "v1.5.0",
       "status": "current",
-      "status_note": "现役词典（core.config.VERSION）",
+      "status_note": "现役词典（core.config.VERSION=v1.5.0）",
       "source": "v3 词典自举链（org，v1.5.0）；语料/统计中间产物见 docs/architecture.md §2.2",
       "generator": "DICT_VERSION=v1.5.0 python3 tools/org_aggregate.py && python3 tools/patch_v141.py --src-v v1.5.0 --dst-v v1.5.0 && python3 tools/patch_v142.py --src-v v1.5.0 --dst-v v1.5.0"
     },
@@ -613,7 +613,7 @@
       "kind": "poi",
       "version": "v1.5.0",
       "status": "current",
-      "status_note": "现役词典（core.config.VERSION）",
+      "status_note": "现役词典（core.config.VERSION=v1.5.0）",
       "source": "v3 词典自举链（poi，v1.5.0）；语料/统计中间产物见 docs/architecture.md §2.2",
       "generator": "DICT_VERSION=v1.5.0 python3 tools/poi_aggregate.py && python3 v3/poi_prune.py --dict poi_v1.5.0.pkl --out dicts/poi_prune_v1.5.0.json --chunks 4 && python3 tools/patch_v141.py --src-v v1.5.0 --dst-v v1.5.0 && python3 tools/patch_v142.py --src-v v1.5.0 --dst-v v1.5.0"
     },
@@ -662,21 +662,9 @@
       "note": "gitignored 本机中间产物，可再生，不入库、不参与哈希校验（GIT-04 外置范围外）"
     },
     {
-      "path": "dicts/MANIFEST.json",
-      "files": 1,
-      "bytes": 40292,
-      "note": "gitignored 本机中间产物，可再生，不入库、不参与哈希校验（GIT-04 外置范围外）"
-    },
-    {
       "path": "dicts/.DS_Store",
       "files": 1,
       "bytes": 10244,
-      "note": "gitignored 本机中间产物，可再生，不入库、不参与哈希校验（GIT-04 外置范围外）"
-    },
-    {
-      "path": "dicts/SHA256SUMS",
-      "files": 1,
-      "bytes": 4533,
       "note": "gitignored 本机中间产物，可再生，不入库、不参与哈希校验（GIT-04 外置范围外）"
     },
     {

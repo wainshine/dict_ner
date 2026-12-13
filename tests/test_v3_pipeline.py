@@ -136,13 +136,29 @@ class TestRecognizeAPI(unittest.TestCase):
         cls.p = V3Pipeline()
 
     def test_recognize_contract(self):
-        r = self.p.recognize("北京市朝阳区星巴克咖啡国贸店")
-        self.assertEqual(set(r.keys()), {"text", "loc", "org", "poi"})
-        self.assertTrue(r["loc"]["segments"])
-        self.assertTrue(r["org"]["segments"])
-        for s in r["org"]["segments"]:
-            self.assertIn(s["type"], ("PROVINCE", "CITY", "DISTRICT", "TOWN",
-                                      "VILLAGE", "BRAND", "INDUSTRY", "ORG_SUFFIX"))
+        from v3.features import FeatureExtractor
+        extractor = FeatureExtractor(pipe=self.p)
+        for text in ("北京市朝阳区星巴克咖啡国贸店",
+                     "深圳市南山区华为技术有限公司"):
+            r = self.p.recognize(text)
+            self.assertEqual(set(r.keys()), {"text", "loc", "org", "poi"})
+            self.assertTrue(r["loc"]["segments"])
+            self.assertTrue(r["org"]["segments"])
+            for s in r["org"]["segments"]:
+                self.assertIn(s["type"], ("PROVINCE", "CITY", "DISTRICT", "TOWN",
+                                          "VILLAGE", "BRAND", "INDUSTRY", "ORG_SUFFIX"))
+
+            # 训练/推理必须共用同一编排路径 (防 train/serve skew)。
+            loc, org, poi, has_comp = self.p.recognize_segments(text)
+            self.assertEqual(loc.to_dict(), r["loc"])
+            self.assertEqual(org.to_dict(), r["org"])
+            self.assertEqual(poi.to_dict() if poi else None, r["poi"])
+            self.assertEqual(has_comp, "有限公司" in text)
+
+            _, f_loc, f_org, f_poi = extractor.extract_with_results(text)
+            self.assertEqual(f_loc.to_dict(), r["loc"])
+            self.assertEqual(f_org.to_dict(), r["org"])
+            self.assertEqual(f_poi.to_dict() if f_poi else None, r["poi"])
 
     def test_recognize_company_poi_none(self):
         # 有公司后缀 → poi 视图为 None (与 v2 契约一致)

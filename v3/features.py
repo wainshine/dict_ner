@@ -146,14 +146,8 @@ class FeatureExtractor:
         f["n_latin"] = sum(1 for ch in text if ch.isascii() and ch.isalpha())
         f["all_chinese"] = float(all("一" <= ch <= "鿿" for ch in text))
 
-        loc_res = p.loc.recognize(text)
-        org_res = p._remap_org_segments(p.org.recognize(text))
-        org_res.segments = p._merge_over_split(org_res.segments)
-        split_pos = p._detect_compound(org_res.segments)
-        if split_pos is not None:
-            org_res = p._re_split_and_recognize(text, split_pos)
-        has_comp = p._has_company_suffix(org_res)
-        poi_res = None if has_comp else p.poi.recognize(text)
+        # 与 V3Pipeline.recognize() 共用唯一编排路径, 防止训练/推理特征与切分分叉。
+        loc_res, org_res, poi_res, has_comp = p.recognize_segments(text)
 
         loc_segs = loc_res.segments
         f["loc_n_segs"] = len(loc_segs)

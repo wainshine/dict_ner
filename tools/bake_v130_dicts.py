@@ -6,7 +6,7 @@ poi_v1.3.0.pkl:  v1.2.3 + poi_prune(203词 d1→d4) + bare互斥 + poi seed 快�
 loc_v1.3.0.pkl:  v1.2.3 + loc_prune(36词删除) + NUMERIC/POI_SUB注入 快照
 
 产出后引擎以 baked=True 加载, 运行时不再打补丁。
-门禁: 补丁引擎 vs 实体化引擎 零差异 (见 v3/engine/gate.py --baked-compare)
+门禁: 补丁引擎 vs 实体化引擎对比 (见 v3/engine/gate.py; 按段差异率判定, 现无 --baked-compare 开关)
 """
 import os
 import sys

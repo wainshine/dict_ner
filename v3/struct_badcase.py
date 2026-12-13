@@ -16,6 +16,8 @@ from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from core.config import VERSION as DICT_VERSION
+
 csv.field_size_limit(sys.maxsize)
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,7 +32,7 @@ def main():
     args = ap.parse_args()
 
     from v3.engine.configs import build_org_engine
-    eng = build_org_engine("v1.5.0")
+    eng = build_org_engine(DICT_VERSION)
 
     rows = []
     seqs = []

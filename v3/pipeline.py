@@ -1,6 +1,7 @@
 """v3 统一总线 — 新 DPEngine ×3 + 自包含后处理与查表 (v4.0.0 起不再依赖 v2 pipeline)
 
-段识别由 v3.engine 提供 (与旧识别器 20K 样本零差异, 见 engine/gate.py)。
+段识别由 v3.engine 提供 (与旧识别器的差异率门禁见 engine/gate.py;
+当前 v1.5.0 vs legacy v1.2.x 有词典代差, diff 非零属已知, 重构类变更以 diff 计数不增为验收标准)。
 复合机构检测/过度拆分合并/ORG_SUFFIX remap 逻辑复制自 v2 pipeline.py (逐方法不改逻辑)。
 """
 import csv
@@ -12,6 +13,7 @@ import threading
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from core.config import VERSION as DICT_VERSION
 from core.types import AddressResult, SegType
 from v3.engine.configs import build_loc_engine, build_org_engine, build_poi_engine
 
@@ -49,8 +51,13 @@ class _OrgAdapter:
 
 
 class V3Pipeline:
-    def __init__(self, loc_dict="loc_v1.5.0", org_version="v1.5.0",
-                 poi_dict="poi_v1.5.0.pkl", brand_version="v1.5.0"):
+    def __init__(self, loc_dict=None, org_version=None,
+                 poi_dict=None, brand_version=None):
+        # 默认版本统一取 core.config.VERSION, 避免词典升版后推理主路径静默停在旧词典。
+        loc_dict = loc_dict or f"loc_{DICT_VERSION}"
+        org_version = org_version or DICT_VERSION
+        poi_dict = poi_dict or f"poi_{DICT_VERSION}.pkl"
+        brand_version = brand_version or DICT_VERSION
         from v3.brand_model import BrandModel
         brand = BrandModel(DICT_DIR, version=brand_version)
         if not brand.load():
@@ -180,8 +187,13 @@ class V3Pipeline:
             s.end = s.start + len(s.text)
         return AddressResult(original=text, segments=merged)
 
-    def recognize(self, text: str):
-        """三体系段切分视图 (与 v2 pipeline.recognize 输出契约一致)"""
+    def recognize_segments(self, text: str):
+        """三体系段结果 (训练特征/推理共用的唯一编排路径)。
+
+        返回 ``(loc_result, org_result, poi_result, is_company)``。
+        `recognize()` 与 `FeatureExtractor.extract_with_results()` 都必须走这里,
+        否则任何一端新增后处理都会造成 train/serve skew。
+        """
         text = text.strip()
         loc_result = self.loc.recognize(text)
         org_result = self._remap_org_segments(self.org.recognize(text))
@@ -192,6 +204,12 @@ class V3Pipeline:
 
         is_company = self._has_company_suffix(org_result)
         poi_result = None if is_company else self.poi.recognize(text)
+        return loc_result, org_result, poi_result, is_company
+
+    def recognize(self, text: str):
+        """三体系段切分视图 (与 v2 pipeline.recognize 输出契约一致)"""
+        text = text.strip()
+        loc_result, org_result, poi_result, _ = self.recognize_segments(text)
 
         return {
             "text": text,

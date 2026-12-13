@@ -18,6 +18,12 @@ class TestSystemVersion(unittest.TestCase):
         self.assertEqual(run.VERSION, SYSTEM_VERSION)
         self.assertEqual(serve.SYSTEM_VERSION, SYSTEM_VERSION)
         self.assertEqual(serve.app.version, SYSTEM_VERSION)
+        # 运行时版本必须由根 VERSION 派生（唯一源，不允许硬编码副本）
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "VERSION"), encoding="utf-8") as f:
+            want = f.read().strip()
+        self.assertEqual(SYSTEM_VERSION, "v" + want)
+        self.assertFalse(want.startswith("v"))
 
 
 class TestValPredPath(unittest.TestCase):

@@ -5,11 +5,13 @@ import logging
 logger = logging.getLogger(__name__)
 from collections import Counter
 
+from core.config import VERSION as DICT_VERSION
+
 
 class BrandModel:
-    def __init__(self, cache_dir: str, version: str = "v1.1.1"):
+    def __init__(self, cache_dir: str, version: str = None):
         self.cache_dir = cache_dir
-        self.version = version
+        self.version = version or DICT_VERSION
         self.bigram_counts = Counter()
         self.unigram_counts = Counter()
         self.total_bigrams = 0

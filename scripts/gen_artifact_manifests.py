@@ -36,17 +36,20 @@ import sys
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE))
+from core.config import SYSTEM_VERSION as CONFIG_SYSTEM_VERSION  # noqa: E402
+from core.config import VERSION as CONFIG_DICT_VERSION  # noqa: E402
+
 DICT_DIR = BASE / "dicts"
 MODEL_DIR = BASE / "models"
 MANIFEST_SCHEMA = "1.0"
-MANIFEST_DATE = "2026-12-01"
+MANIFEST_DATE = "2026-12-11"
 SCRIPT_VERSION = "1.0.0"
 
 DICT_RE = re.compile(r"^(loc|org|poi|brand)_v(\d+\.\d+\.\d+)\.pkl$")
 PRUNE_RE = re.compile(r"^(loc|poi|bare)_prune_v([\d.]+)(?:_applied)?\.json$")
 
 ROLE_BY_VERSION = {
-    "v1.5.0": ("current", "现役词典（core.config.VERSION）"),
     "v1.6.0": ("historical-rejected", "v1.6 自举实验未过门禁，证伪留档"),
     "v1.2.x": ("v2-baseline", "v2 冻结 baseline 与 legacy 测试锚定，保留"),
     "v1.1.x": ("fallback", "兜底词典，不可删除（AGENTS 红线 #1）"),
@@ -76,7 +79,7 @@ GEN_COMMANDS = {
 
 MODELS = [
     # (manifest 文件名, pkl 文件名, 产物版本, 说明)
-    ("manifest_v3.json", "clf_v3.pkl", "v4.2.2", "现役基线（seed42，held-out calib）"),
+    ("manifest_v3.json", "clf_v3.pkl", None, "现役基线（seed42，held-out calib）"),
     ("manifest_v3_baseline_v39.json", "clf_v3_baseline_v39.pkl", "v3.9-v1.5.0", "v3.9 旧基线归档"),
     ("manifest_v3_baseline_v42.json", "clf_v3_baseline_v42.pkl", "v4.0-labelfix-v1.5.0", "v4.0 标签治理基线归档"),
     ("manifest_v3_baseline_v420.json", "clf_v3_baseline_v420.pkl", "v4.2.0-clean", "v4.2.0 分组切分 clean 基线归档"),
@@ -110,15 +113,17 @@ def sha256_file(path: Path) -> str:
 
 
 def dict_version_status(version: str) -> tuple[str, str]:
-    if version == "v1.5.0":
-        return ROLE_BY_VERSION["v1.5.0"]
+    current = CONFIG_DICT_VERSION
+    if version == current:
+        return ("current", f"现役词典（core.config.VERSION={CONFIG_DICT_VERSION}）")
     if version == "v1.6.0":
         return ROLE_BY_VERSION["v1.6.0"]
     if version.startswith("v1.2."):
         return ROLE_BY_VERSION["v1.2.x"]
     if version.startswith("v1.1."):
         return ROLE_BY_VERSION["v1.1.x"]
-    return ("historical", "历史版本（已被 v1.5.0 取代，保留作对比/留档）")
+    return ("historical",
+            f"历史版本（已被 {CONFIG_DICT_VERSION} 取代，保留作对比/留档）")
 
 
 def dict_entry(rel: str) -> dict:
@@ -183,7 +188,7 @@ def local_untracked() -> list[dict]:
         for f in files:
             p = Path(root) / f
             rel = p.relative_to(BASE).as_posix()
-            if rel not in tracked_set:
+            if rel not in tracked_set and rel not in META_FILES:
                 untracked.append(p)
     for p in sorted(untracked):
         rel = p.relative_to(BASE).as_posix()
@@ -209,7 +214,7 @@ def build_dict_manifest(files: list[dict], sums_sha256: str) -> dict:
     return {
         "schema_version": MANIFEST_SCHEMA,
         "dataset": "dict_ner-dicts",
-        "version": "1.5.0",
+        "version": CONFIG_DICT_VERSION.lstrip("v"),
         "generated_at": MANIFEST_DATE,
         "hash_algorithm": "sha256",
         "sha256": sums_sha256,
@@ -280,6 +285,10 @@ def enrich_model_manifests(write: bool) -> list[dict]:
             print(f"[跳过] 缺文件：{manifest_name} 或 {pkl_name}", file=sys.stderr)
             continue
         manifest = json.loads(mpath.read_text(encoding="utf-8"))
+        # 优先保留已登记的产物版本；重训后 train.py 会重写 manifest（不含该字段），
+        # 此时才回退到当前系统版本，避免“只升代码不重训”把旧模型误标成新版本。
+        artifact_version = (artifact_version or manifest.get("artifact_version")
+                            or CONFIG_SYSTEM_VERSION)
         digest = sha256_file(ppath)
         manifest.update({
             "schema_version": MANIFEST_SCHEMA,
@@ -356,6 +365,11 @@ def verify(check_dicts: bool = True, check_models: bool = True) -> list[str]:
                         "sha256", "count", "size"):
                 if data.get(key) in (None, "", 0):
                     errors.append(f"dicts/MANIFEST.json 缺 DAT-11 字段：{key}")
+            want_version = CONFIG_DICT_VERSION.lstrip("v")
+            if data.get("version") != want_version:
+                errors.append(
+                    f"dicts/MANIFEST.json version={data.get('version')!r} 与 "
+                    f"core.config.VERSION={CONFIG_DICT_VERSION} 不一致（先跑 --write）")
             if (DICT_DIR / "SHA256SUMS").exists():
                 body_sha = hashlib.sha256((DICT_DIR / "SHA256SUMS").read_bytes()).hexdigest()
                 if data.get("sha256") != body_sha:
@@ -376,6 +390,14 @@ def verify(check_dicts: bool = True, check_models: bool = True) -> list[str]:
             expected = {f"models/{pkl}" for _m, pkl, _v, _n in MODELS}
             if set(listed) != expected:
                 errors.append(f"models/SHA256SUMS 集合不符：期望 {sorted(expected)}")
+            tracked_pkl = {p for p in tracked("models") if p.endswith(".pkl")}
+            if tracked_pkl != expected:
+                missing = sorted(tracked_pkl - expected)
+                extra = sorted(expected - tracked_pkl)
+                if missing:
+                    errors.append(f"models/ 有已跟踪但未登记 pkl：{missing[:3]}")
+                if extra:
+                    errors.append(f"models/ 清单中的 pkl 未入库：{extra[:3]}")
             for rel, digest in listed.items():
                 p = BASE / rel
                 if not p.is_file():

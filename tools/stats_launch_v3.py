@@ -2,15 +2,20 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from core.config import VERSION as CURRENT_DICT_VERSION
 from tools.pipeline_base import launch_parallel
 
 if not os.environ.get("STATS_VERSION"):
     print("STATS_VERSION is required, e.g. STATS_VERSION=v1.4.3", file=sys.stderr)
     sys.exit(2)
 
+if not os.environ.get("DICT_VERSION"):
+    print("DICT_VERSION is required (target iteration dir, e.g. DICT_VERSION=v1.6.0); "
+          "refusing to silently write into the current dicts/iter_<config.VERSION>/",
+          file=sys.stderr)
+    sys.exit(2)
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DICT_VERSION = os.environ.get("DICT_VERSION", CURRENT_DICT_VERSION)
+DICT_VERSION = os.environ["DICT_VERSION"]
 ITER_DIR = os.path.join(BASE, "dicts", f"iter_{DICT_VERSION}")
 print(f"STATS_VERSION={os.environ['STATS_VERSION']} DICT_VERSION={DICT_VERSION} "
       f"-> {ITER_DIR}", flush=True)
