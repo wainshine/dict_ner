@@ -3,7 +3,28 @@
 > dict_ner 完整版本历史。文档分工见 README.md「文档体系」一节。
 > 系统版本 (vX.Y.Z) 指代码+算法版本; 词典版本 (v1.x.y) 指词典数据版本, v3.8.0 起四词典统一编号。
 
-## [未发布] — W1 文档整改（审计回执 r01）
+## [未发布] — review-1213 自审整改 + W1 文档整改（r01）
+
+> 自审，不替代 L2；本轮回执 `audit/review-1213/AUDIT-RECEIPT.md`。模型/词典/数据零改动。
+
+### review-1213 自审整改（2026-12-13）
+
+**修复**
+
+- 系统版本真正单一来源：`core/config.py` 的 `SYSTEM_VERSION` 改为导入时读根 `VERSION`（补 `v` 前缀），删硬编码副本；`tests/test_batch0.py` 在既有用例内加"由 VERSION 派生"断言（测试数仍 207）（VER-01）
+- 词典版本兜底收敛：`v3/pipeline.py`（loc/org/poi/brand 默认版本）、`v3/brand_model.py` 默认 `version`、`v3/lowfreq_mine.py` / `v3/seq_anomaly.py` / `v3/struct_badcase.py` 的引擎版本改取 `core.config.VERSION`，避免词典升版后推理/挖掘主路径静默停在旧词典
+- 训练/推理统一编排：`v3/features.py` 的 `FeatureExtractor` 复用 `V3Pipeline.recognize_segments()`；`recognize()` 与 `extract_with_results()` 共用一条段识别+后处理路径，防 train/serve skew；`tests/test_v3_pipeline.py` 加契约断言（207 条不变）
+- 引擎门禁判据与退出码同标准：`v3/engine/gate.py` 改为逐体系段差异率 `< --max-diff-rate`（默认 0.5%）判 PASS，`--max-diff-rate 0` 要求零差异；旧版"打印 PASS 但 total diff>0 退出 1"的口径不一致已修
+- 词典构建工具 fail-fast：`tools/stats_launch_v3.py` 要求显式 `DICT_VERSION`，拒绝静默写现役 `dicts/iter_vX/` 目录；README/AGENTS/docs 的示例命令同步
+- 产物清单校验收紧：`scripts/gen_artifact_manifests.py` 把 `MANIFEST.json`/`SHA256SUMS` 排除出 `local_untracked` 自引用；校验 dicts 清单 `version` 与 `core.config.VERSION` 一致、models 清单集合 = 已跟踪 pkl；重写 manifest 时保留已登记 `artifact_version`；`dicts/MANIFEST.json` 按新口径重生成（2026-12-11）
+- `v3/honest_gate.py` 文档口径：回归基线固定为上一代生产模型 `clf_v3_baseline_v42.pkl`；`clf_v3_baseline_v420.pkl` 为同数据等价重训（own Δ=0.0000），只作诊断不作门禁
+
+**验证**
+
+- `bash scripts/check.sh` → `SUMMARY: ok=14 fail=0`（含 207 条 unittest + 产物清单 + CLI 冒烟）
+- `v3/engine/gate.py` 现状仍 FAIL（v1.5.0 vs legacy v1.2.x 词典代差，已知非引擎回归）；`honest_gate` vs v42 仍 FAIL（已知 P1，见 HANDOVER §2）
+
+### W1 文档整改（r01，2026-12-01）
 
 > 无业务代码/模型/词典/数据变更；只动文档、文档位置、`.gitignore` 与只读产物清单脚本（回执 `audit/r01/AUDIT-RECEIPT.md`）。
 

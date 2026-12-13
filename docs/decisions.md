@@ -31,6 +31,10 @@
 | 标签治理二轮 | **不动 (v4.0.5)** | gaode商务住宅/tencent建筑房产→ADDR 样本审查正确 (小区/楼栋); 公司企业→ORG 个体户残留无 t2 可分, 属体系边界。eval 标签治理收敛 |
 | v1.6.0 词典自举 | **回退留档 (v4.1.0)** | 推翻 v3.9.0 不做决策执行全链验证: stats 重切→bake→四词典产出; seg_quality 持平但 seg_compare org BRAND 碎化 (+6.5K/20万); 重训 val 0.9056 < 0.9091 未过门禁 → 生产保持 v1.5.0。**结论: v3.9.0 收敛判断正确, 自举正式关闭**。artifacts: dicts/*v1.6.0.pkl 留存作证伪留档；clf_v3_v160.pkl 与 iter_v1.6.0/ 已于 v4.1.0 清理（见 [architecture](./architecture.md) §4.3） |
 | POI 纯净召回口径 | 分层化 | **59.3%** = 与地图源标注一致率; 真边界 (机关/交叉口/楼栋门牌/自然地名) 剔除后有效召回 **86.8~88.5%** (v4.2.0 clean 模型复跑, v4_poi_recall_audit.md) |
+| 推理/工具词典版本默认值 (2026-12-13) | **改取 `core.config.VERSION`** | 词典升版后 `V3Pipeline`/`BrandModel`/挖掘工具仍写死 v1.5.0，主路径会静默停在旧词典；默认值集中到配置，`tests/test_v3_pipeline.py` 在既有用例内断言 recognize/recognize_segments/extract 一致 |
+| 引擎门禁判定 (2026-12-13) | **逐体系差异率 <0.5% 判 PASS，退出码同标准** | 旧版打印 PASS 但 `total diff>0` 退出 1，门禁不可判读；`--max-diff-rate 0` 保留零差异模式 |
+| 系统版本唯一源 (2026-12-13) | **`SYSTEM_VERSION` 导入时由根 `VERSION` 派生** | 删硬编码副本，落实 VER-01；缺文件/空文件 fail-fast，不静默兜底 |
+| 词典 stats 启动器 (2026-12-13) | **`DICT_VERSION` 必填** | 默认回退 `core.config.VERSION` 会把统计写进现役 `iter_v1.5.0/`，污染当前版本中间产物 |
 
 ## 2. 踩过的坑
 
@@ -82,3 +86,4 @@
 - **#40 单 seed 对比 + 挑 seed 的双重陷阱 (v4.2.1/v4.2.2)**: 4 seeds 42-45 同一 final7/calib: val 0.9052~0.9082, test 0.9032~0.9053, 诚实子集 test 0.8972~0.9005。seed42 接近均值 (诚实 -0.0043 vs 均值 -0.0039), seed43 是最高值 (诚实 -0.0017)。v4.2.1 从 2 个 seed 里挑 seed43, 再用 test「确认」, 是 winner's curse; v4.2.2 回退固定 seed42。教训: 固定 seed 或 ≥3 seeds 均值/区间; **禁止挑 val 最高的 seed 再用 test 确认**; `honest_gate` 只用于固定 seed 候选; 单次训练差异在 seed 范围内只报「不确定」。
 - **#41 OOF 校准与全量模型分数尺度不一致 (v4.2.1)**: cross-fit 用 K=5 折 (80% 数据) OOF 拟合 isotonic, 最终模型在全量数据上重训、分数更 sharp → 校准概率尺度偏移; val tuned 0.9100 但 argmax (无乘数) 仅 0.8720, ECE 0.0325/0.0332。temperature 只能部分缓解 (0.0258/0.0251)。教训: OOF 校准的 fold 模型与最终模型容量/数据量不一致时, 需 quantile alignment 或直接用 fold ensemble; 不能只看 tuned macro-F1。
 - **#39 CLI 冷启动 ~9-12s (v4.2.0 已知限制)**: `run.py classify` 需加载 loc 词典 3.3s + org/poi 引擎 + addr 表 2.8-4.2s + 模型; 已做 bare/sql suffix lru 缓存、CsvIndex csv.reader 解析、serve lifespan 预热, CLI 实测 9.2~11.5s (缓存/环境相关)。彻底优化需引擎 pickle/trie 快照或常驻进程, 留待后续。
+- **#42 词典版本默认值写死 (2026-12-13 review-1213)**: `V3Pipeline` 默认 `loc_v1.5.0`/`org_version="v1.5.0"`、`BrandModel` 默认 `v1.1.1`、`v3/lowfreq_mine.py`/`seq_anomaly.py`/`struct_badcase.py` 写死 v1.5.0; 词典一升版, 推理/挖掘主路径仍停在旧词典且原有测试不报。教训: 版本默认值只认 `core.config.VERSION`, 新增工具禁止写死目标词典版本; 改动后用 `tests/test_v3_pipeline.py` 的 recognize/recognize_segments/extract 三方一致断言兜底。

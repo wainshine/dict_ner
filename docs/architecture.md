@@ -96,7 +96,7 @@ v3/train.py           GBDT (random_state=42 固定) + FrozenEstimator isotonic (
 ### 2.2 词典构建链 (v1.5.0)
 
 ```
-1. stats 重切: STATS_VERSION=v1.4.3 python3 tools/stats_launch_v3.py
+1. stats 重切: STATS_VERSION=v1.4.3 DICT_VERSION=v1.5.0 python3 tools/stats_launch_v3.py
    (org/poi_chunk_stats_v3.py, 用上一版引擎切分语料统计 d1/d2/d3/d4 词频)
 2. aggregate: DICT_VERSION=v1.5.0 python3 tools/org_aggregate.py / poi_aggregate.py
    (剪枝 d1≥5/d3≥3/d4≥100 + loc>org 质量过滤 + split_polluted_d4 + gov seed + POI_EXCLUDE)
@@ -180,10 +180,10 @@ stats 用 v(N-1) 引擎切分语料统计词频 → 产出 vN 词典 → 切分�
 
 | 门禁 | 工具 | 标准 |
 |------|------|------|
-| 引擎一致性 | `v3/engine/gate.py` | 实体化/重构后新旧零差异。**注意 (v4.2.0 核实)**: `build_*_engine()` 默认已取 `core.config.VERSION`（v1.5.0），gate 对比 legacy 识别器（锚定 v1.2.x 词典）必然 FAIL：20K diff **loc 1976 / org 4249 / poi 2783**，属词典代差非引擎问题；重构类变更的验收标准是 diff 计数与变更前逐项一致 |
+| 引擎一致性 | `v3/engine/gate.py` | 每体系段差异率 <0.5% 判 PASS（打印与退出码同一标准）。**注意 (v4.2.0 核实)**: `build_*_engine()` 默认已取 `core.config.VERSION`（v1.5.0），gate 对比 legacy 识别器（锚定 v1.2.x 词典）必然 FAIL：20K diff **loc 1976 / org 4249 / poi 2783**，属词典代差非引擎问题；重构类变更的验收标准是 diff 计数与变更前逐项一致 |
 | 段健康度 | `v3/seg_quality.py` | 后缀/行业/地址验证率不降 |
 | 全量段对比 | `v3/seg_compare.py` | diff 率 + 类型迁移逐类审查；`report` 用显式 pattern，避免多轮产物混计 |
-| 诚实子集 | `v3/honest_gate.py` | 切分/训练集/校准集变更必跑：排双方 train 文本 + manifest md5 校验，own/shared/argmax 三口径；默认 own tol=0.002，单 seed 噪声带 ±0.004 提示 |
+| 诚实子集 | `v3/honest_gate.py` | 切分/训练集/校准集变更必跑：排双方 train 文本 + manifest md5 校验，own/shared/argmax 三口径；默认 own tol=0.002，单 seed 噪声带 ±0.004 提示。基线取上一代生产模型 v42；v420 为同数据等价重训（Δ=0.0000），仅作诊断 |
 | badcase 修复率 | `v3/badcase_eval.py` | 需先 `eval_cut` 再生 seq stats；否则空统计划为 0（静默），v4.2.0 未修 |
 | eval 重切 | `v3/eval_cut.py` | 产出 output/*_eval/*_vX/ JSONL+stats |
 
@@ -201,7 +201,7 @@ stats 用 v(N-1) 引擎切分语料统计词频 → 产出 vN 词典 → 切分�
 pip install -r requirements.txt
 
 # 词典 (v1.5.0 链, 详见 §2.2)
-STATS_VERSION=v1.4.3 python3 tools/stats_launch_v3.py
+STATS_VERSION=v1.4.3 DICT_VERSION=v1.5.0 python3 tools/stats_launch_v3.py
 DICT_VERSION=v1.5.0 python3 tools/org_aggregate.py && DICT_VERSION=v1.5.0 python3 tools/poi_aggregate.py
 python3 v3/poi_prune.py --dict poi_v1.5.0.pkl --out dicts/poi_prune_v1.5.0.json --chunks 4
 python3 tools/patch_v141.py --src-v v1.5.0 --dst-v v1.5.0
@@ -227,6 +227,6 @@ python3 v3/train.py --train output/v3_feat/final_train7.csv --calib-set output/v
 python3 v3/engine/gate.py --n 20000
 python3 v3/seg_quality.py --engine org --n 200000 --v3
 python3 v3/evaluate.py --feats output/v3_feat/test_feats.csv
-python3 v3/honest_gate.py --candidate models/clf_v3.pkl --baseline models/clf_v3_baseline_v420.pkl
+python3 v3/honest_gate.py --candidate models/clf_v3.pkl --baseline models/clf_v3_baseline_v42.pkl
 python3 -m unittest discover -s tests/
 ```

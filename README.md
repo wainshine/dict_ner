@@ -116,7 +116,7 @@ python run.py info
 
 > 口径说明: v4.2.0 起 test 采用**文本分组切分**（train/val/test 文本重叠 0）；旧 v4.1.2 的 0.9092 来自含 9.49% train/test 文本重叠的旧切分，两者不可直接比较。v4.2.0 模型归档 `models/clf_v3_baseline_v420.pkl`，更早的旧模型归档 `models/clf_v3_baseline_v42.pkl`。v2.2.1 规则链为旧切分历史值。v4.0.4 的标签治理（风景名胜/休闲娱乐倒挂 1,846 条）仍保留在新切分中。
 >
-> **seed 分布（4 seeds 42-45, 同一 final_train7 + held-out calib）**: test 0.9032~0.9053（均值 **0.9041**）、clean 0.9674~0.9703（均值 **0.9689**）、诚实子集 test 0.8972~0.9005（均值 **0.8983**）；seed42 接近均值，seed43 是最高值。v4.2.2 固定 seed42，不按 val 挑 seed；原审计的诚实子集 -0.0047/-0.0043 与 4-seed 均值 -0.0033/-0.0039 同向同量级，真实回退成立；`honest_gate` vs 旧模型 **FAIL**（-0.0047/-0.0043），v4.2.2 不掩盖该缺口（详见 `audit/audit_v422_self_audit.md`）。
+> **seed 分布（4 seeds 42-45, 同一 final_train7 + held-out calib）**: test 0.9032~0.9053（均值 **0.9041**）、clean 0.9674~0.9703（均值 **0.9689**）、诚实子集 test 0.8972~0.9005（均值 **0.8983**）；seed42 接近均值，seed43 是最高值。v4.2.2 固定 seed42，不按 val 挑 seed；原审计的诚实子集 -0.0047/-0.0043 与 4-seed 均值 -0.0033/-0.0039 同向同量级，真实回退成立；`honest_gate` vs 上一代生产模型 v42 **FAIL**（-0.0047/-0.0043），v4.2.2 不掩盖该缺口（详见 `audit/audit_v422_self_audit.md`）。
 
 ### 三视角补充指标
 
@@ -186,7 +186,7 @@ dict_ner/
 
 ```bash
 # 1. stats 重切 (v3 引擎 bootstrap, ~20min)
-STATS_VERSION=v1.4.3 python3 tools/stats_launch_v3.py     # → dicts/iter_v1.5.0/
+STATS_VERSION=v1.4.3 DICT_VERSION=v1.5.0 python3 tools/stats_launch_v3.py     # → dicts/iter_v1.5.0/ (DICT_VERSION 必填)
 
 # 2. aggregate (~10min)
 DICT_VERSION=v1.5.0 python3 tools/org_aggregate.py   # 词典版本基线 v1.5.0（与系统版本双轨）
@@ -231,7 +231,7 @@ python3 v3/train.py --train output/v3_feat/final_train7.csv --calib-set output/v
 # 7. 门禁
 python3 v3/engine/gate.py --n 20000        # 预期 FAIL: 20K diff loc 1976/org 4249/poi 2783 (词典代差, 见 HANDOVER §4.2)
 python3 v3/seg_quality.py --engine org --n 200000 --v3
-python3 v3/honest_gate.py --candidate models/clf_v3.pkl --baseline models/clf_v3_baseline_v420.pkl  # 切分/训练集变更必跑
+python3 v3/honest_gate.py --candidate models/clf_v3.pkl --baseline models/clf_v3_baseline_v42.pkl  # 切分/训练集变更必跑 (基线=上一代生产模型)
 python3 -m unittest discover -v -s tests/  # 207 全绿
 ```
 
@@ -244,11 +244,11 @@ python3 -m unittest discover -v -s tests/  # 207 全绿
 | `v3/pure_eval.py` | 纯净集召回 (org_company / split_poi) | output/v3_pure_eval_report.md |
 | `v3/calibration_audit.py` | 置信度可靠性 (ECE/Brier) | output/v3_calibration_report.md |
 | `v3/seg_quality.py` | 段健康度 (后缀/行业/地址验证率/低频序列) | output/v3_seg_*.json |
-| `v3/honest_gate.py` | 切分/训练集变更的诚实子集门禁 (manifest 血缘 + own/shared/argmax + seed 噪声带) | output/honest_gate*.json |
+| `v3/honest_gate.py` | 切分/训练集变更的诚实子集门禁 (基线=上一代生产模型 v42；v420 仅作等价重训诊断；manifest 血缘 + own/shared/argmax + seed 噪声带) | output/honest_gate*.json |
 | `v3/seg_compare.py` | 两版词典全量段对比 | output/v3_seg_compare_report.md (report 需显式 pattern，避免多轮产物混计) |
 | `v3/eval_cut.py` | 全量重切产出 JSONL+stats | output/*_eval/*_vX/ |
 | `v3/badcase_eval.py` | badcase 跨版修复率 (需先 eval_cut 再生 seq stats；否则空统计静默) | output/v*_badcase_*.md |
-| `v3/engine/gate.py` | 引擎一致性门禁 (重构类变更要求新旧零差异; **注意**: 当前 v1.5.0 词典 vs legacy v1.2.x 有代差，现状预期 FAIL；20K diff loc 1976/org 4249/poi 2783，见 HANDOVER §4.2) | 终端 |
+| `v3/engine/gate.py` | 引擎一致性门禁 (每体系段差异率 <0.5% 判 PASS，PASS/退出码同标准; **注意**: 当前 v1.5.0 词典 vs legacy v1.2.x 有代差，现状预期 FAIL；20K diff loc 1976/org 4249/poi 2783，见 HANDOVER §4.2) | 终端 |
 | `v2/tools/eval_classify.py` | v2 规则链评测 (baseline 对比) | 终端/JSON |
 
 ## 迭代工作流
