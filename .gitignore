@@ -15,6 +15,9 @@ dicts/*.tmp
 /models/exp_*.pkl
 /models/manifest_exp_*.json
 
+# 大产物默认不入库（DAT-02/GIT-04）：新模型 pkl 需显式 `git add -f` 并按 DAT-11 登记
+models/*.pkl
+
 # 凭据/环境（GIT-01 第⑥层；值永不入库）
 .env
 .env.*

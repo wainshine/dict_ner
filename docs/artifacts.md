@@ -70,7 +70,7 @@ GIT-04 要求已入库大文件处置：识别 → 评估 → 备份 → `git rm
 | 1 识别 | 42 dicts pkl + 5 models pkl（458.4MB）；最大单文件 `loc_v1.2.2/1.2.3/1.3.0.pkl` 30.6MB（>10MB 告警线，未超 50MB 禁令） | ✅ 完成（本文件 + MANIFEST） |
 | 2 评估 | 判定三问：可重建（是，词典/训练链可重跑）、可按 manifest 取回（是，sha256 清单）、测试必需（部分 legacy 测试锚定 v1.1.2/v1.2.x，需改用夹具或保留小样本） | ✅ 完成 |
 | 3 备份 | 外置包 + `SHA256SUMS`（与本仓清单同哈希） | ⏳ 待批准后执行 |
-| 4 `git rm --cached` + `.gitignore` | 显式文件列表，禁止 `git add .`/通配删；补 `dicts/*.pkl`、`models/*.pkl` 忽略规则（需同时给出新产物入库流程） | ⏳ **需 GIT-06 业主书面批准** |
+| 4 `git rm --cached` + `.gitignore` | 显式文件列表，禁止 `git add .`/通配删；**`models/*.pkl` 忽略规则已补（2026-12-14，DAT-02 漂移清零；不影响已跟踪 5 pkl，新模型 pkl 需显式 `git add -f` 并登记 DAT-11）**；`dicts/*.pkl` 与已跟踪 47 pkl 的 `git rm --cached` 仍需批准 | ⏳ **外置/移除需 GIT-06 业主书面批准**（忽略规则部分已完成） |
 | 5 历史清理 | `.git` 7.4G（audit 报告），改写历史 = L0 破坏性操作，需单独批准 | ⏳ 未申请 |
 | 6 复核 | 干净 clone 可运行（缺词典时 fail-fast 已有）；下游 `name_novel` 改读外置包并通过契约回归 | ⏳ 待 4/5 |
 

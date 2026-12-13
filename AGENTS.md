@@ -58,6 +58,8 @@ python3 run.py v2 classify "广东省卫健委"           # → ORG (v2 冻结�
 8. 重任务 CPU 上限：**≤10 计算线程、≤24 核**；训练用 `OMP_NUM_THREADS=10` + `nice`，特征预计算 16 进程 × 单线程；禁止满核
 9. 切分/训练集/校准集变更 → 必须跑 `v3/honest_gate.py`（排除双方 train 文本的诚实子集 + manifest md5 校验）；模型对比用固定 seed 或 ≥3 seeds 均值/区间，**禁止挑 val 最高的 seed 再用 test 确认**（winner's curse，踩坑 #40）
 
+> **Git 边界**（D-032/D-033）：本地 `add`/`commit` 允许（作者 `yiAgent` + `AI-Harness`/`AI-Model` trailer）；禁 `pull`/`push`/`tag`/合 main/改历史；`pull` 不是 commit 前置，不要求 GitHub CLI，GitHub Desktop 可用。
+
 ## 常用命令
 
 ```bash

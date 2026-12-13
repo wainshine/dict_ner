@@ -18,10 +18,12 @@
 - 词典构建工具 fail-fast：`tools/stats_launch_v3.py` 要求显式 `DICT_VERSION`，拒绝静默写现役 `dicts/iter_vX/` 目录；README/AGENTS/docs 的示例命令同步
 - 产物清单校验收紧：`scripts/gen_artifact_manifests.py` 把 `MANIFEST.json`/`SHA256SUMS` 排除出 `local_untracked` 自引用；校验 dicts 清单 `version` 与 `core.config.VERSION` 一致、models 清单集合 = 已跟踪 pkl；重写 manifest 时保留已登记 `artifact_version`；`dicts/MANIFEST.json` 按新口径重生成（2026-12-11）
 - `v3/honest_gate.py` 文档口径：回归基线固定为上一代生产模型 `clf_v3_baseline_v42.pkl`；`clf_v3_baseline_v420.pkl` 为同数据等价重训（own Δ=0.0000），只作诊断不作门禁
+- DAT-02 漂移清零：`.gitignore` 补 `models/*.pkl`（不影响已跟踪 47 pkl；新模型 pkl 需显式 `git add -f` 并按 DAT-11 登记）；`docs/artifacts.md` §5 外置步骤同步（`git rm --cached`/历史清理仍待 GIT-06）
 
 **验证**
 
 - `bash scripts/check.sh` → `SUMMARY: ok=14 fail=0`（含 207 条 unittest + 产物清单 + CLI 冒烟）
+- `python3 ../yiAgent/scripts/check_drift.py --projects dict_ner` → 漂移 0；`project_selfcheck.py --project dict_ner` → PASS（提交后工作区干净）
 - `v3/engine/gate.py` 现状仍 FAIL（v1.5.0 vs legacy v1.2.x 词典代差，已知非引擎回归）；`honest_gate` vs v42 仍 FAIL（已知 P1，见 HANDOVER §2）
 
 ### W1 文档整改（r01，2026-12-01）
