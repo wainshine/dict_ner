@@ -175,12 +175,12 @@
 | 项目自检 | `project_selfcheck.py --project dict_ner --json`（基线 `673a11a`，`dirty: false`） | `result: PASS`；6 门禁全过：audit_projects issues=0、audit_evidence_dir 无 evidence/、check_handover 不合格 0、check_drift 0、check_secrets 0、check_test_gate ✅ |
 | 本地门禁 | `bash scripts/check.sh` | `SUMMARY: ok=14 fail=0`；`Ran 207 tests in 66.435s / OK`；CLI `ORG` → 通过 |
 | 诊断门禁（不掩盖） | `bash scripts/check.sh --full` | `ok=15 fail=2`：drift ✅；gate 词典代差 total diff 9008 / honest_gate FAIL（已知 A-07） |
-| 文档地图/交接 | `check_links.py --root .`；`check_handover.py --projects dict_ner`；`check_drift.py --projects dict_ner` | 断链 0（64 文件/104 链接）；不合格 0；漂移 0 → 通过 |
+| 文档地图/交接 | `check_links.py --root .`；`check_handover.py --projects dict_ner`；`check_drift.py --projects dict_ner` | 断链 0（64 文件/105 链接）；不合格 0；漂移 0 → 通过 |
 
 - **交付态复跑**（收口提交后：`git rev-parse --short HEAD` = `git log -1 --format=%h -- audit/review-1214/AUDIT-RECEIPT.md`，交付态 `git status --porcelain` 为空；整改内容提交 `673a11a`，收口提交为回执同笔提交）：
   - `project_selfcheck.py --project dict_ner --json --history` → `dirty=false`、`result=PASS`（6 门禁全过；`check_handover` 无新鲜度警告）
   - `bash scripts/check.sh` → `SUMMARY: ok=14 fail=0`；`bash scripts/check.sh --full` → `ok=15 fail=2`（仅已知 gate/honest_gate）
-  - `check_drift` → 0；`check_handover` → 不合格 0；`audit_projects` → issues=0；`check_secrets --history` → 0 项风险；`find audit -type d -name evidence` → 无；`check_links` → 断链 0（64 文件/104 链接）
+  - `check_drift` → 0；`check_handover` → 不合格 0；`audit_projects` → issues=0；`check_secrets --history` → 0 项风险；`find audit -type d -name evidence` → 无；`check_links` → 断链 0（64 文件/105 链接）
 - 复验人：DSH 主会话（自审，非独立）｜复验日期：`2026-12-14`｜结论：本轮 5/5 已闭环，跨轮遗留 5 项未整改（P1=2 / P2=2 / P3=1，均待业主）；不替代 L2。
 - 签字：不需要人工 md 签字；验收结论以 `reports/CURRENT.md` 当前记录与审计台账（`reports/audits/INDEX.md`）为准（AUD-27）；治理仓 ACCEPTANCE 台账仅历史，不再作为现行依据。
 
