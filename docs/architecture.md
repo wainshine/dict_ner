@@ -1,9 +1,54 @@
 # 架构与管线（architecture）
 
-> 文档ID：dict_ner-ARCH-001｜状态：生效 v1.0｜归属：主会话｜生效：2026-12-01｜上游依据：[HANDOVER](../HANDOVER.md)、[README](../README.md)
+> 文档ID：dict_ner-ARCH-001｜状态：生效 v1.1｜归属：主会话｜生效：2026-12-01（v1.1 修订 2026-12-14：目录地图/评估工具/迭代工作流自 README 迁入，落实 DOC-03 超 200 行外链 docs/）｜上游依据：[HANDOVER](../HANDOVER.md)、[README](../README.md)
 
 > 定位：系统怎么工作——架构、训练/词典管线、数据血缘、评测与门禁、重建速查。原 `audit/HANDOVER.md` 的 §1–§4 与 §8 原文迁入（W1 M-P1-1 拆分），事实未改；位置/命名见 [docs 文档地图](./README.md)。
 > 当前状态、待办、验证命令见 [HANDOVER](../HANDOVER.md)；决策记录与踩坑全录见 [decisions](./decisions.md)。红线以 [AGENTS](../AGENTS.md) 为准。
+
+## 0. 目录地图
+
+```text
+dict_ner/
+├── v3/                    v3 系统 (当前生产路径)
+│   ├── engine/            统一 DP 引擎 (dp.py + configs.py) + gate.py 门禁
+│   ├── features.py        78 维特征提取
+│   ├── pipeline.py        V3Pipeline 总线 (v4.0.0 起自包含, 不再依赖 v2)
+│   ├── brand_model.py     品牌 bigram 模型 (v3 自有副本)
+│   ├── infer.py           V3Classifier 推理
+│   ├── fast_predict.py    HistGBDT 编译化快速预测器
+│   ├── calibration.py     cross-fit OOF isotonic 校准 (可选)
+│   ├── train.py / labels.py / sample_pool.py / sample_unknown.py   训练链
+│   ├── make_group_split.py / build_train7.py                        文本分组切分/clean 训练集构建
+│   ├── precompute.py / precompute_worker.py                        16进程特征预计算
+│   ├── synth_unknown.py / clean_eval.py / calibration_audit.py     数据与评估
+│   ├── evaluate.py / pure_eval.py / seg_quality.py / honest_gate.py 评估/门禁
+│   ├── seg_compare.py / eval_cut.py / badcase_eval.py              段级对比评估
+│   ├── error_audit.py / fix_eval_labels.py / poi_recall_audit.py   v4 时代诊断与标签治理
+│   ├── seq_anomaly.py / lowfreq_mine.py / struct_badcase.py        段级异常挖掘
+│   ├── seq_dist_compare.py / loc_prune.py / poi_prune.py / bare_prune.py  词典挖掘
+│   └── seg_compare_worker.py / eval_cut_worker.py / pure_eval_worker.py
+├── v2/                  v2 冻结 baseline (v4.0.0 起平铺迁移至此)
+│   ├── loc_recognizer.py / loc_builder.py / loc_importer.py
+│   ├── org_recognizer.py / poi_recognizer.py / brand_model.py / eval.py
+│   └── tools/             v2 时代训练/评估工具 (launch/worker/eval 系列)
+├── core/                共享类型和常量 (SegType, Trie, config, csv_index, suffix_matcher, suffix_classify)
+├── pipeline_v2.py       v2 统一总线 (冻结 baseline, run.py v2 使用)
+├── run.py               CLI 入口
+├── serve.py             FastAPI 服务 (POST /classify /classify_batch, GET /health)
+├── models/              GBDT 模型 (clf_v3.pkl + manifest; clf_v3_baseline_v39/v42/v420.pkl 旧基线归档; clf_v3_compact.pkl = 150树备选小模型, 非现役基线)
+├── dicts/               词典 (v1.5.0 当前 + 历史版本 + export/ 审计表 + iter_v1.5.0/ 统计中间产物)
+├── data/                语料与切分 (split/ 四套语料, SQL 三表, eval splits; 原始地图语料已删有备份)
+├── scripts/             数据扫描 (build_gaode_index / validate_d4_map) + 产物清单生成/门禁
+├── tools/               v3 时代训练与词典工具 (stats_v3 / aggregate / patch_v14x / bake / pipeline_base)
+├── docs/                文档地图 + 专题 (architecture 架构/管线/血缘/门禁, decisions 决策/踩坑, artifacts 产物哈希)
+├── audit/               各代审计/方案报告 (L4 只追加; temp/ 为 v1 时代中文审计存档)
+├── tests/               207 条用例 (tests/legacy/ 71 条 v2 锚定 + 根目录 136 条 v3/core/serve/metrics)
+├── VERSION              代码版本唯一源 (X.Y.Z)
+├── CONTRACTS.md         对外契约 (入向/出向/不变量/失败模式)
+├── HANDOVER.md          交接文档 (状态/待办/决策摘要/验证/下一步)
+├── AGENTS.md            新会话速通 (状态/文件地图/红线/常用命令)
+└── CHANGELOG.md         完整版本历史
+```
 
 ## 1. 系统框架
 
@@ -193,6 +238,38 @@ stats 用 v(N-1) 引擎切分语料统计词频 → 产出 vN 词典 → 切分�
 - `output/v3_feat/chunks|feats` 临时分片可删；只留现役 `final_train7.csv` + `calib_feats.csv` + `train/val/test_feats.csv` + `val_pred.csv`（旧 final_train6 / train_feats 为 v4.2.0 前归档；可重算但 final_train6 合并脚本未入库，需按 §3.5 重建）
 - `dicts/iter_vX/` 只留最新一代（现役 iter_v1.5.0；iter_v1.2.x v4.1.0 已清，iter_v1.6.0 实验结束后已清）
 - v4.1.0 大清理 (~42GB)：原始语料（高德/腾讯/地名 input）删除有异地备份；v2 评测快照 json 删除；被否实验模型一律不留（数字记档即可）
+
+### 4.4 评估工具与产物
+
+| 工具 | 用途 | 产物 |
+|------|------|------|
+| `v3/evaluate.py` | 混淆矩阵 + 错误仪表盘 | output/v3_error_report.md |
+| `v3/clean_eval.py` | clean 子集双指标 (模型无关标签确认) | output/v3_clean_eval_report.md |
+| `v3/pure_eval.py` | 纯净集召回 (org_company / split_poi) | output/v3_pure_eval_report.md |
+| `v3/calibration_audit.py` | 置信度可靠性 (ECE/Brier) | output/v3_calibration_report.md |
+| `v3/seg_quality.py` | 段健康度 (后缀/行业/地址验证率/低频序列) | output/v3_seg_*.json |
+| `v3/honest_gate.py` | 切分/训练集变更的诚实子集门禁 (基线=上一代生产模型 v42；v420 仅作等价重训诊断；manifest 血缘 + own/shared/argmax + seed 噪声带) | output/honest_gate*.json |
+| `v3/seg_compare.py` | 两版词典全量段对比 | output/v3_seg_compare_report.md (report 需显式 pattern，避免多轮产物混计) |
+| `v3/eval_cut.py` | 全量重切产出 JSONL+stats | output/*_eval/*_vX/ |
+| `v3/badcase_eval.py` | badcase 跨版修复率 (需先 eval_cut 再生 seq stats；否则空统计静默) | output/v*_badcase_*.md |
+| `v3/engine/gate.py` | 引擎一致性门禁 (每体系段差异率 <0.5% 判 PASS，PASS/退出码同标准; **注意**: 当前 v1.5.0 词典 vs legacy v1.2.x 有代差，现状预期 FAIL；20K diff loc 1976/org 4249/poi 2783) | 终端 |
+| `v2/tools/eval_classify.py` | v2 规则链评测 (baseline 对比) | 终端/JSON |
+
+### 4.5 迭代工作流
+
+```text
+改词典 / 改引擎 / 改分类器
+    │
+    ├─ python3 -m unittest discover -s tests/     → 207 全绿
+    ├─ v3/seg_quality.py (三体系)                  → 段健康度不降
+    ├─ v3/seg_compare.py (新旧全量对比)            → diff 逐类审查
+    ├─ v3/evaluate.py --feats val_feats.csv       → val macro-F1 不降
+    ├─ v3/honest_gate.py (切分/训练集变更)          → 诚实子集不降, 且 seed 方差已复核
+    └─ v3/badcase_eval.py                          → 修复率 (先 eval_cut 再生 stats)
+    │
+    v
+词典版本号四同升 (统一版本政策) → 全链路重训 → 文档四件套更新 → 提交
+```
 
 ## 5. 重建速查（从零到当前版）
 

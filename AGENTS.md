@@ -1,6 +1,7 @@
 # AGENTS.md — 新会话速通
 
 > 给接手会话/agent 的 5 分钟上手文档。门面见 `README.md`，交接/待办见 `HANDOVER.md`，架构/管线/血缘/门禁见 `docs/architecture.md`，决策/踩坑全录见 `docs/decisions.md`，文档位置见 `docs/README.md`。版本历史见 `CHANGELOG.md`。
+> yiAgent 规范入口：同机 `../yiAgent/docs/QUICKSTART.md`；仅 5 类情况停问（需求歧义/破坏性操作/对外发布/隐私合规/跨项目架构取舍），其余自主推进并在 CHANGELOG/HANDOVER 留痕。
 
 ## 项目一句话
 
@@ -44,7 +45,7 @@ python3 run.py v2 classify "广东省卫健委"           # → ORG (v2 冻结�
 | `scripts/` | 数据扫描 + 产物清单生成（`gen_artifact_manifests.py`）+ 本地门禁 `check.sh` |
 | `HANDOVER.md` | 交接：状态/待办/决策摘要/验证命令/下一步（架构细节已拆到 `docs/`） |
 | `docs/` | 文档地图 + 专题：`architecture.md`（架构/管线/血缘/门禁/重建）、`decisions.md`（决策/踩坑全录）、`artifacts.md`（产物哈希/校验） |
-| `audit/` | 各代方案/审计报告（L4 只追加，含 `r01/`、`review-1213/` 回执） |
+| `audit/` | 各代方案/审计报告（L4 只追加，含 `r01/`、`review-1213/`、`review-1214/` 回执） |
 
 ## 红线（违反即 reject）
 
@@ -59,6 +60,8 @@ python3 run.py v2 classify "广东省卫健委"           # → ORG (v2 冻结�
 9. 切分/训练集/校准集变更 → 必须跑 `v3/honest_gate.py`（排除双方 train 文本的诚实子集 + manifest md5 校验）；模型对比用固定 seed 或 ≥3 seeds 均值/区间，**禁止挑 val 最高的 seed 再用 test 确认**（winner's curse，踩坑 #40）
 
 > **Git 边界**（D-032/D-033）：本地 `add`/`commit` 允许（作者 `yiAgent` + `AI-Harness`/`AI-Model` trailer）；禁 `pull`/`push`/`tag`/合 main/改历史；`pull` 不是 commit 前置，不要求 GitHub CLI，GitHub Desktop 可用。
+
+> **审计证据形态**（D-031）：证据内嵌回执/报告，禁止新建 `audit/r<NN>/evidence/` 逐项小文件（附件仅限单一 EVIDENCE.md）；历史目录保留不删。
 
 ## 常用命令
 
@@ -88,7 +91,7 @@ uvicorn serve:app --port 8000 --workers 4                  # FastAPI 生产服�
 
 ## 下轮任务
 
-v4.2.2 已落地（回退 seed42 + honest gate + cross-fit 可选；确认诚实子集真实回退 ~0.35~0.4pt）；W1 文档整改 r01 见 `audit/r01/AUDIT-RECEIPT.md`，review-1213 自审回执见 `audit/review-1213/AUDIT-RECEIPT.md`（自审，不替代 L2），**剩余阻塞见 `HANDOVER.md` §2**（pkl 外置需业主 GIT-06 批准、honest_gate 校准、CB-3/CB-4 代码批）。后续优先级：
+v4.2.2 已落地（回退 seed42 + honest gate + cross-fit 可选；确认诚实子集真实回退 ~0.35~0.4pt）；W1 文档整改 r01 见 `audit/r01/AUDIT-RECEIPT.md`，review-1214 自审回执见 `audit/review-1214/AUDIT-RECEIPT.md`（review-1213 回执保留在 `audit/review-1213/`；自审，不替代 L2），**剩余阻塞见 `HANDOVER.md` §2**（pkl 外置需业主 GIT-06 批准、honest_gate 校准、CB-3/CB-4 代码批）。后续优先级：
 
 1. **cross-fit 校准转正**：解决 OOF（80% 模型）与全量模型分数尺度不一致（候选：quantile alignment / K=10 / 全量模型 + 小 held-out 复核），目标 test macro-F1 ≥0.9069 且 ECE ≤0.02。
 2. **Batch 2 词典链/评估工具**：`poi_prune` delete 分支、`patch_v142 --validate-villages` 默认策略（改行为需 seg_compare/gate）、`make_split` 覆盖备份、`seg_compare report` 显式 pattern、`badcase_eval` 先 `eval_cut` 再生 stats。

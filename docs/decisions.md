@@ -35,6 +35,7 @@
 | 引擎门禁判定 (2026-12-13) | **逐体系差异率 <0.5% 判 PASS，退出码同标准** | 旧版打印 PASS 但 `total diff>0` 退出 1，门禁不可判读；`--max-diff-rate 0` 保留零差异模式 |
 | 系统版本唯一源 (2026-12-13) | **`SYSTEM_VERSION` 导入时由根 `VERSION` 派生** | 删硬编码副本，落实 VER-01；缺文件/空文件 fail-fast，不静默兜底 |
 | 词典 stats 启动器 (2026-12-13) | **`DICT_VERSION` 必填** | 默认回退 `core.config.VERSION` 会把统计写进现役 `iter_v1.5.0/`，污染当前版本中间产物 |
+| README 超 200 行收敛 (2026-12-14 review-1214) | **README 只留门面；重建/评估/迭代/版本明细归位 docs/ 与 CHANGELOG** | DOC-03 要求超 200 行外链 docs/；README 原有重建流程、评估体系、迭代工作流重复 architecture §4/§5，版本记录表重复 CHANGELOG（META-05 多址记载）；收敛后 316→188 行 |
 
 ## 2. 踩过的坑
 
@@ -87,3 +88,4 @@
 - **#41 OOF 校准与全量模型分数尺度不一致 (v4.2.1)**: cross-fit 用 K=5 折 (80% 数据) OOF 拟合 isotonic, 最终模型在全量数据上重训、分数更 sharp → 校准概率尺度偏移; val tuned 0.9100 但 argmax (无乘数) 仅 0.8720, ECE 0.0325/0.0332。temperature 只能部分缓解 (0.0258/0.0251)。教训: OOF 校准的 fold 模型与最终模型容量/数据量不一致时, 需 quantile alignment 或直接用 fold ensemble; 不能只看 tuned macro-F1。
 - **#39 CLI 冷启动 ~9-12s (v4.2.0 已知限制)**: `run.py classify` 需加载 loc 词典 3.3s + org/poi 引擎 + addr 表 2.8-4.2s + 模型; 已做 bare/sql suffix lru 缓存、CsvIndex csv.reader 解析、serve lifespan 预热, CLI 实测 9.2~11.5s (缓存/环境相关)。彻底优化需引擎 pickle/trie 快照或常驻进程, 留待后续。
 - **#42 词典版本默认值写死 (2026-12-13 review-1213)**: `V3Pipeline` 默认 `loc_v1.5.0`/`org_version="v1.5.0"`、`BrandModel` 默认 `v1.1.1`、`v3/lowfreq_mine.py`/`seq_anomaly.py`/`struct_badcase.py` 写死 v1.5.0; 词典一升版, 推理/挖掘主路径仍停在旧词典且原有测试不报。教训: 版本默认值只认 `core.config.VERSION`, 新增工具禁止写死目标词典版本; 改动后用 `tests/test_v3_pipeline.py` 的 recognize/recognize_segments/extract 三方一致断言兜底。
+- **#43 文档修复只改一处声称 (2026-12-14 review-1214)**: review-1213 收尾已把 `docs/artifacts.md` §5 外置步骤 4 与 CHANGELOG 更新为"`models/*.pkl` 忽略规则已补、DAT-02 清零", 但同一文件的 §6 残留项 5 仍写"check_drift 仍报 1 项 DAT-02、不擅自加忽略", 自相矛盾一轮后才被 review-1214 抓到。教训: 同一事实多处记载时, 修完必须全文 grep 旧声称（如 `grep -rn "DAT-02\|仍报" docs/`）并列出受影响位置清单; 状态类句子以脚本实测输出为准。

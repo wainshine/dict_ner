@@ -1,11 +1,26 @@
 # CHANGELOG
 
-> dict_ner 完整版本历史。文档分工见 README.md「文档体系」一节。
+> dict_ner 完整版本历史。文档分工/位置见 [docs/README.md](docs/README.md)（文档地图）。
 > 系统版本 (vX.Y.Z) 指代码+算法版本; 词典版本 (v1.x.y) 指词典数据版本, v3.8.0 起四词典统一编号。
 
-## [未发布] — review-1213 自审整改 + W1 文档整改（r01）
+## [未发布] — review-1214 自审整改 + review-1213 自审整改 + W1 文档整改（r01）
 
-> 自审，不替代 L2；本轮回执 `audit/review-1213/AUDIT-RECEIPT.md`。模型/词典/数据零改动。
+> 自审，不替代 L2；review-1214 回执 `audit/review-1214/AUDIT-RECEIPT.md`，review-1213 回执 `audit/review-1213/AUDIT-RECEIPT.md`。模型/词典/数据零改动。
+
+### review-1214 自审整改（2026-12-14）
+
+**修复**
+
+- README 收敛为门面：316→188 行（DOC-03 超 200 行外链 docs/）；重建流程/评估工具/迭代工作流归位 `docs/architecture.md` §4.4/§4.5/§5，新增 §0 目录地图；重复的版本记录表删除并指向 CHANGELOG（META-05 单一事实源）；过期 `HANDOVER §2.2/§1.4/§4.2` 指针随迁改
+- `docs/artifacts.md` §6 残留项 5 过期声称修复：删除"check_drift 仍报 DAT-02/不擅自加忽略"，改为 DAT-02 已清零（`models/*.pkl` 已忽略、漂移 0；`git rm --cached`/历史清理仍待 GIT-06）（DFT-01；踩坑 #43）
+- `scripts/check.sh` 诊断文案同步：`--full` 的 drift 失败提示去掉过期"CONTRACTS/模型 gitignore 存量"；治理仓路径改 `GOV_ROOT` / 兄弟目录解析（不再硬编码单机路径）
+- `docs/README.md` 文档地图登记 review-1214（本轮/上轮回执分列）、AGENTS 补 D-031 证据形态与 5 类停问口径、HANDOVER/decisions 同步 review-1214 轮次
+
+**验证**
+
+- `bash scripts/check.sh` → `SUMMARY: ok=14 fail=0`（207 条 unittest + 产物清单 + CLI 冒烟）
+- `bash scripts/check.sh --full` → `ok=15 fail=2`（仅 gate 词典代差 / honest_gate P1 已知失败；drift 项 ✅）
+- `project_selfcheck.py --project dict_ner --json --history` → PASS；`check_drift` 0；`check_links` 0；`check_handover` 不合格 0；`audit_projects` issues=0
 
 ### review-1213 自审整改（2026-12-13）
 

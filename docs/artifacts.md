@@ -1,6 +1,6 @@
 # 产物清单与校验（artifacts）
 
-> 文档ID：`dict_ner-ART-001`｜状态：生效 v1.0｜归属：主会话｜生效：`2026-12-01`｜上游依据：[HANDOVER](../HANDOVER.md)、`yiAgent/docs/10-数据与同步.md`（DAT-11）、`yiAgent/docs/04-Git与隐私.md`（GIT-02/04/06）
+> 文档ID：`dict_ner-ART-001`｜状态：生效 v1.1｜归属：主会话｜生效：`2026-12-01`（v1.1 修订 2026-12-14：§6 残留项同步 DAT-02 清零，删去过期"仍报 1 项"声称）｜上游依据：[HANDOVER](../HANDOVER.md)、`yiAgent/docs/10-数据与同步.md`（DAT-11）、`yiAgent/docs/04-Git与隐私.md`（GIT-02/04/06）
 
 > 定位：**可被下游消费的文件**（词典 pkl、模型 pkl、证据 JSON）的版本、哈希、来源与校验方式。W1 P1 X-7 的非破坏整改产物。
 > 一句话：**只登记，不移动、不删除、不改写**；`git rm --cached` / 历史清理属 GIT-06 业主批准范围。
@@ -82,4 +82,4 @@ GIT-04 要求已入库大文件处置：识别 → 评估 → 备份 → `git rm
 2. `v3/train.py` 重训会按旧模板重写 manifest，丢掉 DAT-11 字段 → 代码批 CB-3（`train.py` 生成时写 source/sha256/generator/git_dirty）。
 3. 单文件 30.6MB > GIT-02 的 10MB 告警线（未超 50MB 禁令）；外置后消除。
 4. `.git` 体积 7.4G（审计报告 2026-11-29）→ 历史清理独立议题，不在 W1。
-5. 治理自检 `check_drift.py --projects dict_ner` 仍报 1 项：`.gitignore` 未覆盖 `models/`（DAT-02）。**不擅自加 `models/` 忽略**：该目录同时存放需入库的 `manifest_*.json` 与 `SHA256SUMS`，全目录忽略会连带忽略契约元数据；正确处理是 GIT-04 外置批准后把 pkl 迁出、目录只留 manifest，再补忽略规则。属 §5 阻塞项的一部分，不是遗漏。
+5. DAT-02 已于 2026-12-14 清零：`.gitignore` 补 `models/*.pkl`（只忽略新模型 pkl，不影响已跟踪 5 pkl 与需入库的 `manifest_*.json`/`SHA256SUMS`），`check_drift.py --projects dict_ner` 漂移 0；已跟踪 47 pkl 的 `git rm --cached`/历史清理仍按 §5 待 GIT-06 批准。
