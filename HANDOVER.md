@@ -1,7 +1,7 @@
 # dict_ner 交接文档（HANDOVER）
 
 > 文档ID：`dict_ner-HO-001`｜状态：生效｜归属：主会话｜生效：`2026-12-01`｜最近更新：`2026-12-14`
-> 更新：`2026-12-14 21:06`｜更新者：DSH 主会话（review-1214 自审→自修→自验收口）｜session_type：编码（自审/整改）
+> 更新：`2026-12-14 21:15`｜更新者：DSH 主会话（review-1214 自审→自修→自验→步骤 6 收口核对）｜session_type：编码（自审/整改）
 > goal：review-1214 自审 → 自修 → 自验；回执 `audit/review-1214/AUDIT-RECEIPT.md`（自审，不替代 L2）
 > 下一步执行者：主会话（X-7 / CB-2 报批）｜编码会话（执行批准项）
 > audit-round：`review-1214`｜回执：`audit/review-1214/AUDIT-RECEIPT.md`｜audit-baseline：`a27abe8`（review-1214 起始基线；review-1213 回执保留在 `audit/review-1213/AUDIT-RECEIPT.md`，W1 轮次 `r01` 保留在 `audit/r01/AUDIT-RECEIPT.md`）
@@ -31,7 +31,7 @@
 
 1. review-1214 自审：`project_selfcheck --json --history` → PASS、`audit_projects` issues=0；按 D-031~D-033 核对证据形态（无 evidence/，`audit/temp/` 5 文件未扩）与 Git 边界（AGENTS 已写 D-032/D-033，无冲突表述）。
 2. 自修：README 316→188 行（重建/评估/迭代迁入 `docs/architecture.md` §0/§4.4/§4.5，重复版本记录改 CHANGELOG 指针）；修 `docs/artifacts.md` §6.5 过期 DAT-02 声称；`scripts/check.sh` 诊断文案/治理仓路径解析同步；docs/README、AGENTS、CHANGELOG、decisions 更新到 review-1214。
-3. 回执 `audit/review-1214/AUDIT-RECEIPT.md`：本轮 A-01~A-05 闭环；review-1213 未闭项 A-07~A-11 沿用挂账（P1=2 / P2=2 / P3=1）。
+3. 回执 `audit/review-1214/AUDIT-RECEIPT.md`：本轮 A-01~A-05 闭环；review-1213 未闭项 A-07~A-11 沿用挂账（P1=2 / P2=2 / P3=1）；收口按 `yiAgent/docs/14` §14.3.1 步骤 6 核对轮次，README 补 review-1214 门禁状态声明（回执 §7 附记）。
 4. review-1213 未闭项二次处理（历史）：`.gitignore` 补 `models/*.pkl` → `check_drift` 1→0、`project_selfcheck` FAIL→**PASS**；Git 规则核对无冲突。
 5. 已知失败不掩盖：`gate.py` 词典代差 FAIL、`honest_gate` vs v42 FAIL（P1，CB-2 报批）；`docs/artifacts.md` 外置步骤同步 `.gitignore` 已完成部分。
 

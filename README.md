@@ -175,6 +175,8 @@ bash scripts/check.sh                        # 门禁：版本/文档 + 产物�
 python3 -m unittest discover -v -s tests/    # 207 条 (tests/legacy/ 71 + 根目录 136)
 ```
 
+> 门禁状态（2026-12-14，review-1214 自审）：`bash scripts/check.sh` → `ok=14 fail=0`；`--full` → `ok=15 fail=2`（仅已知 gate 词典代差 / honest_gate P1，见 [HANDOVER](HANDOVER.md) §4）。
+
 ## 已知限制
 
 - `honest_gate` vs 上一代生产模型 v42 **FAIL**（真实回退 ~0.35~0.4pt）；cross-fit 可收回但 OOF 校准尺度待解。

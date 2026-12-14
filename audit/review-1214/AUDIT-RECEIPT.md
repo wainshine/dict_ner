@@ -183,3 +183,13 @@
   - `check_drift` → 0；`check_handover` → 不合格 0；`audit_projects` → issues=0；`check_secrets --history` → 0 项风险；`find audit -type d -name evidence` → 无；`check_links` → 断链 0（64 文件/104 链接）
 - 复验人：DSH 主会话（自审，非独立）｜复验日期：`2026-12-14`｜结论：本轮 5/5 已闭环，跨轮遗留 5 项未整改（P1=2 / P2=2 / P3=1，均待业主）；不替代 L2。
 - 签字：不需要人工 md 签字；验收结论以 `reports/CURRENT.md` 当前记录与审计台账（`reports/audits/INDEX.md`）为准（AUD-27）；治理仓 ACCEPTANCE 台账仅历史，不再作为现行依据。
+
+## 7. 附记：本轮文档同步差异核对（2026-12-14）
+
+> 触发：review-1214 收口差异核对（不重审）；依据 `yiAgent/docs/14-项目注册与接入.md` §14.3.1 步骤 6。本轮 A-01～A-05 计数不变，以下为收口补全的记要。
+
+- **核对范围**：回执与本轮文档的轮次是否为 review-1214、是否误把 review-1213 当本轮。
+- **核对结果**：回执 `audit/review-1214/AUDIT-RECEIPT.md`（轮次 `review-1214`／回执ID `RCPT-DN-20261214-01`／基线 `a27abe8`）正确；`docs/README.md`（本轮回执、活文档索引）、`HANDOVER.md`（`audit-round: review-1214`、`audit-baseline: a27abe8`、待办、下一步）、`AGENTS.md`（`audit/` 与本轮回执路径）、`CHANGELOG.md`（`[未发布]` review-1214 段）均已是 review-1214，未把 review-1213 当作本轮；历史 `audit/review-1213/`、`audit/r01/` 保留未覆盖。
+- **差异与修复（步骤 6）**：步骤 6 要求本轮写进 README 的"测试/门禁声明"；原 README 仅在文档地图写了本轮回执路径，"测试与验证"段缺轮次戳。已补一行：`门禁状态（2026-12-14，review-1214 自审）：bash scripts/check.sh → ok=14 fail=0；--full → ok=15 fail=2（仅已知 gate 词典代差 / honest_gate P1）`。
+- **提交**：本附记与 `README.md`、`HANDOVER.md` 同笔本地收口提交（`git log -1 --format=%h -- audit/review-1214/AUDIT-RECEIPT.md`，交付时 = `git rev-parse --short HEAD`）；作者 `yiAgent` + trailers；未 push/pull/tag；未改治理仓。
+- **收口验证**：`project_selfcheck.py --project dict_ner --json` → PASS（`dirty=false`）；`check_handover` → 不合格 0、无新鲜度警告；`check_links` → 断链 0；`check_drift` → 0；`audit_projects` → issues=0；`bash scripts/check.sh` → `SUMMARY: ok=14 fail=0`（207 tests OK，CLI `ORG`）；`--full` → `ok=15 fail=2`（仅已知 gate/honest_gate）。
