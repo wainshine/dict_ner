@@ -1,7 +1,7 @@
 # dict_ner 交接文档（HANDOVER）
 
 > 文档ID：`dict_ner-HO-001`｜状态：生效｜归属：主会话｜生效：`2026-12-01`｜最近更新：`2026-12-14`
-> 更新：`2026-12-14 20:55`｜更新者：DSH 主会话（review-1214 自审→自修→自验）｜session_type：编码（自审/整改）
+> 更新：`2026-12-14 21:06`｜更新者：DSH 主会话（review-1214 自审→自修→自验收口）｜session_type：编码（自审/整改）
 > goal：review-1214 自审 → 自修 → 自验；回执 `audit/review-1214/AUDIT-RECEIPT.md`（自审，不替代 L2）
 > 下一步执行者：主会话（X-7 / CB-2 报批）｜编码会话（执行批准项）
 > audit-round：`review-1214`｜回执：`audit/review-1214/AUDIT-RECEIPT.md`｜audit-baseline：`a27abe8`（review-1214 起始基线；review-1213 回执保留在 `audit/review-1213/AUDIT-RECEIPT.md`，W1 轮次 `r01` 保留在 `audit/r01/AUDIT-RECEIPT.md`）
@@ -21,7 +21,7 @@
 | W1 回执 | `audit/r01/AUDIT-RECEIPT.md`（历史轮次，不覆盖） |
 | review-1213 回执 | `audit/review-1213/AUDIT-RECEIPT.md`（自审→自修→自验；历史轮次，不覆盖） |
 | review-1214 回执 | `audit/review-1214/AUDIT-RECEIPT.md`（自审→自修→自验；自审不替代 L2；历史 `rNN` 不覆盖） |
-| 交付态复跑 | 交付前实测：`project_selfcheck` → **PASS**（audit_projects 问题 0、audit_evidence_dir 无 evidence/、check_handover 不合格 0、check_drift 漂移 0、check_secrets 0（含 `--history`）、check_test_gate ✅）；`bash scripts/check.sh` → `ok=14 fail=0`；`check_links` 断链 0；`git status --porcelain` 为空 |
+| 交付态复跑 | 回执同笔提交后实测（HEAD=`git rev-parse --short HEAD`，工作区干净）：`project_selfcheck --json --history` → **PASS**（audit_projects 问题 0、audit_evidence_dir 无 evidence/、check_handover 无不合格/无新鲜度警告、check_drift 漂移 0、check_secrets 0（含 `--history`）、check_test_gate ✅）；`bash scripts/check.sh` → `ok=14 fail=0`；`--full` → `ok=15 fail=2`（仅已知 gate/honest_gate）；`check_links` 断链 0（64 文件/104 链接）；`git status --porcelain` 为空 |
 | 后台任务 | 无（`check.sh --full` 诊断已结束） |
 | 环境状态 | Python 3.14；`requirements.txt` 依赖已装；`data/` 拆分语料与 SQL 三表就位（不入 git）；无凭据/环境变量需求 |
 
